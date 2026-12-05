@@ -639,7 +639,10 @@ export function CartMobile() {
         </CtaButton>
       </StickyBar>
 
-      <MobileFooter />
+      {/* the cart has no padded page wrapper, so the footer needs its own gutter */}
+      <div style={{ padding: '0 18px' }}>
+        <MobileFooter />
+      </div>
     </>
   );
 }

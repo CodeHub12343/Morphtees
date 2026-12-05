@@ -33,7 +33,7 @@ const Dark = styled.div`
  */
 const HeroWrap = styled.section<{ $sun: boolean }>`
   position: relative;
-  padding: 10px 18px 34px;
+  padding: 28px 18px 34px;
   color: ${({ theme }) => theme.colors.white};
   overflow: hidden;
 
@@ -188,26 +188,29 @@ const SunDot = styled.span<{ $on: boolean }>`
   justify-content: center;
 `;
 
-const Tabs = styled.div`
+/** The whole tee is the lighting switch, so it needs no row of its own. */
+const TeeStage = styled.div`
+  position: relative;
   display: flex;
-  gap: 4px;
-  padding: 5px;
-  border-radius: ${({ theme }) => theme.radii.pill};
-  background: rgba(14, 11, 44, 0.78);
-  border: 1px solid ${({ theme }) => theme.colors.darkBorder};
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  margin-top: 10px;
 `;
 
-const Tab = styled.button<{ $on: boolean }>`
-  flex: 1 1 0;
-  min-height: 44px;
-  border-radius: ${({ theme }) => theme.radii.pill};
-  border: none;
-  background: ${({ $on, theme }) => ($on ? theme.colors.white : 'transparent')};
-  color: ${({ $on, theme }) => ($on ? theme.colors.ink : theme.colors.lavenderDim)};
-  font-size: 14px;
-  font-weight: 600;
+const TeeTap = styled.button`
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+`;
+
+const TapHint = styled.span`
+  margin-top: 8px;
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors.lavenderDim};
 `;
 
 /**
@@ -1367,10 +1370,8 @@ export function HomeMobile() {
             </HeroTitle>
             <HeroSub>The background printed around your artwork wakes up in daylight.</HeroSub>
 
-            {/* the sticky bar already carries "Shop 20 designs", so the hero
-                sends you to the explanation and the portal instead */}
             <HeroCtas>
-              <a href="#how-mobile">See how it works</a>
+              <Link href={routes.shop}>Shop 20 designs</Link>
               <Link href={routes.portal}>Create with AI</Link>
             </HeroCtas>
 
@@ -1379,15 +1380,18 @@ export function HomeMobile() {
               <SunDot $on={sun}>
                 <SunIcon stroke={sun ? '#1A1730' : '#8F89B8'} />
               </SunDot>
-              <TeeToggle slug={heroDesign.slug} name={heroDesign.name} sun={sun} width={252} />
-              <Tabs role="tablist" aria-label="Lighting">
-                <Tab type="button" role="tab" aria-selected={!sun} $on={!sun} onClick={() => setSun(false)}>
-                  Indoors
-                </Tab>
-                <Tab type="button" role="tab" aria-selected={sun} $on={sun} onClick={() => setSun(true)}>
-                  In sunlight
-                </Tab>
-              </Tabs>
+              <TeeStage>
+                <TeeToggle slug={heroDesign.slug} name={heroDesign.name} sun={sun} width={252} />
+                <TapHint aria-hidden="true">
+                  {sun ? 'Tap the tee to see it indoors' : 'Tap the tee to see it in sunlight'}
+                </TapHint>
+                <TeeTap
+                  type="button"
+                  aria-label="Show the tee in sunlight"
+                  aria-pressed={sun}
+                  onClick={() => setSun((v) => !v)}
+                />
+              </TeeStage>
               <HeroCardLink href={routes.product(heroDesign.slug)}>
                 See {heroDesign.name} →
               </HeroCardLink>
