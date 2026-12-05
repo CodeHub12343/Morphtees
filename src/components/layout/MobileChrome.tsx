@@ -201,6 +201,9 @@ export function MobileTop({ children }: { children?: React.ReactNode }) {
   return (
     <>
       <Bar $past={past}>
+        <BarBrand href={routes.home} aria-label="MorphTees home">
+          <Logo crop="wordmark" height={past ? 22 : 26} priority alt="" />
+        </BarBrand>
         <IconButton
           type="button"
           aria-label="Open menu"
@@ -209,10 +212,6 @@ export function MobileTop({ children }: { children?: React.ReactNode }) {
         >
           <MenuIcon />
         </IconButton>
-        <BarBrand href={routes.home} aria-label="MorphTees home">
-          <Logo crop="wordmark" height={past ? 22 : 26} priority alt="" />
-        </BarBrand>
-        <CartControl />
       </Bar>
 
       <NavOverlay open={open} onClose={() => setOpen(false)} variant="mobile" active={routes.home} />
