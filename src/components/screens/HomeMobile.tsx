@@ -33,7 +33,9 @@ const Dark = styled.div`
  */
 const HeroWrap = styled.section<{ $sun: boolean }>`
   position: relative;
-  padding: 28px 18px 34px;
+  /* pulled up under the 73px navigation bar so the two share one background */
+  margin-top: -73px;
+  padding: 101px 18px 34px;
   color: ${({ theme }) => theme.colors.white};
   overflow: hidden;
 

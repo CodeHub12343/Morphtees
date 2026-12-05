@@ -173,7 +173,8 @@ const Bar = styled.header<{ $past: boolean }>`
   justify-content: space-between;
   gap: 10px;
   padding: ${({ $past }) => ($past ? '8px 18px' : '14px 18px')};
-  background: ${({ $past, theme }) => ($past ? 'rgba(11,10,31,0.86)' : theme.colors.navy)};
+  /* clear at the top so the hero's light runs behind it; solid once scrolled */
+  background: ${({ $past }) => ($past ? 'rgba(11,10,31,0.86)' : 'transparent')};
   border-bottom: 1px solid ${({ $past }) => ($past ? 'rgba(255,255,255,0.10)' : 'transparent')};
   backdrop-filter: ${({ $past }) => ($past ? 'blur(14px)' : 'none')};
   -webkit-backdrop-filter: ${({ $past }) => ($past ? 'blur(14px)' : 'none')};
