@@ -597,9 +597,9 @@ export function HomeDesktop() {
           <Col $basis="300px" $gap="8px">
             <H3 $size="18px">What the solar ink does</H3>
             <Body>
-              Photochromic ink is screen-printed onto the shirt during manufacturing, surrounding the
-              illustration. UV light in natural sunlight switches it from near-invisible to bright
-              color, and it fades back indoors.
+              Photochromic ink is screen-printed into the front print panel during manufacturing,
+              around the illustration — never across the whole shirt. UV light in natural sunlight
+              switches it from near-invisible to bright color, and it fades back indoors.
             </Body>
           </Col>
           <Col $basis="300px" $gap="8px">

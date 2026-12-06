@@ -9,6 +9,10 @@ export const supportFaqs: Array<{ q: string; a: string }> = [
     a: 'Never. It is printed only in the background area and never enters the drawing.',
   },
   {
+    q: 'How much of the shirt is printed?',
+    a: 'Just the front. The whole design — the line art and the solar background around it — is printed inside one panel on the chest. We do not print across the rest of the shirt.',
+  },
+  {
     q: 'What markers should I use?',
     a: 'The permanent fabric markers supplied with the kit. Other permanent fabric markers work too.',
   },

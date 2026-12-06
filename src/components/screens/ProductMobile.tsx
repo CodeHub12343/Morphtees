@@ -554,6 +554,7 @@ export function ProductMobile({ product }: { product: Product }) {
             ))}
           </BoxGrid>
           <p>
+            The whole design sits in a single front panel on the chest — not across the whole shirt.
             The solar ink is printed around the illustration, never inside it, so your marker colors
             look the same indoors and out.
           </p>

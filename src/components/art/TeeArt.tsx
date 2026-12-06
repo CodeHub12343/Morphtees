@@ -36,6 +36,8 @@ type Props = {
   colored?: boolean;
   /** Marker fills for the line-art shapes when `colored` is true. */
   fills?: { planet: string; rocket: string; star: string };
+  /** Draw the front print-panel boundary — the one chest area we print, not the whole shirt. */
+  printPanel?: boolean;
   className?: string;
 };
 
@@ -53,6 +55,7 @@ export function TeeArt({
   reacts = 'background',
   colored = false,
   fills = { planet: '#FDBA74', rocket: '#FCA5A5', star: '#FDE68A' },
+  printPanel = false,
   className,
 }: Props) {
   const showAura = reacts === 'background' && auraOpacity > 0;
@@ -122,6 +125,23 @@ export function TeeArt({
             </>
           )}
         </g>
+      )}
+
+      {/* The single chest panel we print — deliberately smaller than the body,
+          so it reads as "this area only, not the whole shirt". */}
+      {printPanel && (
+        <rect
+          x={66}
+          y={82}
+          width={108}
+          height={108}
+          rx={10}
+          fill="none"
+          stroke="#7C3AED"
+          strokeOpacity={0.6}
+          strokeWidth={1.6}
+          strokeDasharray="5 4"
+        />
       )}
     </svg>
   );

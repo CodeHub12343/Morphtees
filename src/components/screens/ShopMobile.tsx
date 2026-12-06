@@ -395,6 +395,7 @@ export function ShopMobile() {
                 label={`${week.name} tee design`}
                 auraColors={[week.c1, week.c2, week.c1]}
                 auraOpacity={0.9}
+                printPanel
               />
             </span>
             <WeekMeta>

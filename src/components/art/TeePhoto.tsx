@@ -2,34 +2,53 @@
 
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { art, card, view, type ProductView } from '@/data/products';
+import { art, type ProductView } from '@/data/products';
 import { useInView } from '@/components/motion/Reveal';
 import { bloom, dur, ease, sunSweep } from '@/styles/motion';
 
 /**
- * A photographed-style tee mock-up for one design.
+ * A tee mock-up for one design.
  *
- * The images behind this component were rendered from the real line art with the
- * solar backdrop painted by hand around the drawing, so the indoor and sunlight
- * views are the same artwork in two lighting states — never two different pictures.
+ * The design is screen-printed into a single front panel on the chest — not
+ * across the whole shirt — so the mock-up shows the flat artwork placed inside a
+ * bounded chest panel on a plain tee, exactly as it prints in production. The
+ * indoor and sunlight views are the same artwork in two lighting states, never
+ * two different pictures.
  */
 
-const RATIO = 881 / 760;
+/**
+ * The blank tee photograph every mock-up is built on: the real garment, cut out
+ * to a transparent background with the print area left as clean fabric.
+ * Swapping this one file (and the panel numbers below) re-skins the whole site.
+ */
+const TEE_BASE = '/brand/tee-base.webp';
+const TEE_RATIO = '587 / 630';
+
+/** Where the print square sits on that photo, as a fraction of its box. */
+const PANEL = { left: '24.87%', top: '21.11%', width: '49.91%', height: '49.84%' };
+
+/** ProductView → the flat (tee-less) artwork file for that lighting/colour. */
+const FLAT: Record<ProductView, 'line' | 'marker' | 'sun' | 'full'> = {
+  lineart: 'line',
+  marker: 'marker',
+  sun: 'sun',
+  full: 'full',
+  concept: 'full',
+};
 
 const Frame = styled.div<{ $w: number; $flipped?: boolean }>`
   position: relative;
   width: 100%;
   max-width: ${({ $w }) => $w}px;
-  aspect-ratio: 760 / 881;
+  aspect-ratio: ${TEE_RATIO};
   margin: 0 auto;
   overflow: hidden;
+  /* Keep the print's multiply blend inside the mock-up. */
+  isolation: isolate;
 
-  img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+  /* The reveal layer rests hidden and fades in on hover/focus/flip. */
+  .reveal {
+    opacity: 0;
   }
 
   &:hover .reveal,
@@ -48,9 +67,29 @@ const Frame = styled.div<{ $w: number; $flipped?: boolean }>`
     `.reveal { opacity: 1; } .at-rest { opacity: 0; }`}
 `;
 
-const Sun = styled.img`
-  opacity: 0;
-  transition: opacity ${dur.slow} ${ease.light};
+/** The garment itself — one photo, shared by every layer in a Frame. */
+const TeeBase = styled.img`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+
+/**
+ * The artwork, sitting in the screen-printing square only. `multiply` lets the
+ * shirt's own shading and folds show through, so it reads as ink on fabric
+ * rather than a sticker laid on top.
+ */
+const Print = styled.img`
+  position: absolute;
+  left: ${PANEL.left};
+  top: ${PANEL.top};
+  width: ${PANEL.width};
+  height: ${PANEL.height};
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transition: opacity 0.5s ${ease.light};
 `;
 
 /**
@@ -144,20 +183,10 @@ export function TeePhoto({
   width?: number;
   priority?: boolean;
 }) {
-  // Small placements get the 380px file; only the product stage needs the big one.
-  const small = width <= 220 && (v === 'lineart' || v === 'sun' || v === 'full');
-  const src = small ? card(slug, v === 'lineart' ? 'indoor' : v) : view(slug, v);
-
   return (
-    <Frame $w={width}>
-      <img
-        src={src}
-        alt={`${name} — ${LABELS[v]}`}
-        width={760}
-        height={Math.round(760 * RATIO)}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-      />
+    <Frame $w={width} role="img" aria-label={`${name} — ${LABELS[v]}`}>
+      <TeeBase src={TEE_BASE} alt="" aria-hidden="true" loading={priority ? 'eager' : 'lazy'} decoding="async" />
+      <Print src={art(slug, FLAT[v])} alt="" aria-hidden="true" loading={priority ? 'eager' : 'lazy'} decoding="async" />
     </Frame>
   );
 }
@@ -194,26 +223,18 @@ export function TeeSwap({
   const { ref, seen, delay } = useInView<HTMLDivElement>();
 
   return (
-    <Frame ref={ref} $w={width} $flipped={flipped} className="tee-swap">
+    <Frame
+      ref={ref}
+      $w={width}
+      $flipped={flipped}
+      className="tee-swap"
+      role="img"
+      aria-label={`${name} — ${LABELS.sun}`}
+    >
       {seen && <Sweep aria-hidden="true" style={{ animationDelay: `${delay}ms` }} />}
-      <img
-        src={card(slug, 'sun')}
-        alt={`${name} — ${LABELS.sun}`}
-        width={380}
-        height={Math.round(380 * RATIO)}
-        loading="lazy"
-        decoding="async"
-      />
-      <Sun
-        className="reveal"
-        src={card(slug, 'indoor')}
-        alt=""
-        aria-hidden="true"
-        width={380}
-        height={Math.round(380 * RATIO)}
-        loading="lazy"
-        decoding="async"
-      />
+      <TeeBase src={TEE_BASE} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <Print className="at-rest" src={art(slug, 'sun')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <Print className="reveal" src={art(slug, 'line')} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       {tag && (
         <>
           <SunTag className="at-rest" aria-hidden="true">
@@ -263,11 +284,6 @@ export function ArtPhoto({
   );
 }
 
-const Layer = styled.img<{ $on: boolean }>`
-  opacity: ${({ $on }) => ($on ? 1 : 0)};
-  transition: opacity 0.45s ease;
-`;
-
 /**
  * Counts the moments daylight arrives on a tee: once when it first comes into
  * view already lit, and once more each time a reader switches it into the sun.
@@ -316,23 +332,27 @@ export function TeeToggle({
   const lit = useSunArrivals(sun, seen);
 
   return (
-    <Frame ref={ref} $w={width}>
+    <Frame
+      ref={ref}
+      $w={width}
+      role="img"
+      aria-label={`${name} — ${LABELS[sun ? sunView : indoorView]}`}
+    >
       {lit > 0 && <Bloom key={`bloom-${lit}`} aria-hidden="true" />}
       {lit > 0 && <Sweep key={`sweep-${lit}`} aria-hidden="true" />}
-      <Layer
-        $on={!sun}
-        src={view(slug, indoorView)}
-        alt={`${name} — ${LABELS[indoorView]}`}
-        width={760}
-        height={Math.round(760 * RATIO)}
+      <TeeBase src={TEE_BASE} alt="" aria-hidden="true" decoding="async" />
+      <Print
+        style={{ opacity: sun ? 0 : 1 }}
+        src={art(slug, FLAT[indoorView])}
+        alt=""
+        aria-hidden="true"
         decoding="async"
       />
-      <Layer
-        $on={sun}
-        src={view(slug, sunView)}
-        alt={`${name} — ${LABELS[sunView]}`}
-        width={760}
-        height={Math.round(760 * RATIO)}
+      <Print
+        style={{ opacity: sun ? 1 : 0 }}
+        src={art(slug, FLAT[sunView])}
+        alt=""
+        aria-hidden="true"
         decoding="async"
       />
     </Frame>

@@ -301,6 +301,7 @@ export function AboutMobile() {
               auraOpacity={sun ? 0.85 : 0}
               colored
               fills={{ planet: '#FDBA74', rocket: '#FCA5A5', star: '#FDE68A' }}
+              printPanel
             />
           </div>
           <Tabs role="group" aria-label="Lighting">

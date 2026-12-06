@@ -429,6 +429,7 @@ export function ProductDesktop({ product }: { product: Product }) {
             <ul>
               <li>One cotton tee with pre-printed {product.name} line art</li>
               <li>Solar-reactive ink printed around the illustration (solar styles only)</li>
+              <li>Design printed within a single front panel on the chest — not the whole shirt</li>
               <li>Set of permanent fabric markers</li>
               <li>Coloring and care instructions</li>
             </ul>
@@ -443,9 +444,10 @@ export function ProductDesktop({ product }: { product: Product }) {
               How the solar ink behaves
             </H3>
             <Body>
-              Photochromic ink is screen-printed around the illustration at manufacture. UV light in
-              daylight switches it on; indoors it fades back to near-invisible. It is never printed
-              inside the line art, so your colors always read clearly.
+              Photochromic ink is screen-printed around the illustration at manufacture, inside the
+              front print panel — not across the whole shirt. UV light in daylight switches it on;
+              indoors it fades back to near-invisible. It is never printed inside the line art, so
+              your colors always read clearly.
             </Body>
           </Card>
           <Card $pad="26px" $radius="20px">

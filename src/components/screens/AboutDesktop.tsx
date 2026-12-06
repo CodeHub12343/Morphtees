@@ -209,7 +209,7 @@ export function AboutDesktop() {
 
         <Figures>
           <Figure $bg="#15123A">
-            <TeeArt width={180} label="The tee indoors: line art ready to color" auraOpacity={0} />
+            <TeeArt width={180} label="The tee indoors: line art ready to color" auraOpacity={0} printPanel />
             <figcaption>Indoors — line art, ready to color</figcaption>
           </Figure>
           <Figure $bg="#15123A">
@@ -217,6 +217,7 @@ export function AboutDesktop() {
               width={180}
               label="The same tee in sunlight: the printed background around the line art has turned colour"
               auraOpacity={0.85}
+              printPanel
             />
             <figcaption>In sunlight — the printed background wakes up</figcaption>
           </Figure>
@@ -302,6 +303,7 @@ export function AboutDesktop() {
                 }
                 auraOpacity={sun ? 0.8 : 0}
                 colored
+                printPanel
               />
             </div>
           </Panel>

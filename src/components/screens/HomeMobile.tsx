@@ -1448,9 +1448,9 @@ export function HomeMobile() {
             <div>
               <h3>What the solar ink does</h3>
               <p>
-                Photochromic ink is screen-printed onto the shirt during manufacturing, surrounding
-                the illustration. UV light in natural sunlight switches it from near-invisible to
-                bright color, and it fades back indoors.
+                Photochromic ink is screen-printed into the front print panel during manufacturing,
+                around the illustration — never across the whole shirt. UV light in natural sunlight
+                switches it from near-invisible to bright color, and it fades back indoors.
               </p>
             </div>
             <TruthSplit>
