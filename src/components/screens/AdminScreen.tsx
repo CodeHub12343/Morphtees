@@ -258,6 +258,10 @@ export function AdminScreen({
           <CountCard><strong>{data.counts['print-quotes']}</strong><span>Print quotes</span></CountCard>
           <CountCard><strong>{data.counts['support-requests']}</strong><span>Support</span></CountCard>
           <CountCard><strong>{data.counts.purchases}</strong><span>Plan sales</span></CountCard>
+          <CountCard><strong>{data.counts.partnerships}</strong><span>Partnerships</span></CountCard>
+          <CountCard><strong>{data.counts['creator-applications']}</strong><span>Creators</span></CountCard>
+          <CountCard><strong>{data.counts['creator-designs']}</strong><span>Creator designs</span></CountCard>
+          <CountCard><strong>{data.counts['creator-orders']}</strong><span>Creator sales</span></CountCard>
           <CountCard><strong>{data.counts.products}</strong><span>Products</span></CountCard>
         </Counts>
 
@@ -305,6 +309,47 @@ export function AdminScreen({
           describe={(p) => (
             <>
               {p.planName} · {money(p.amount / 100)} · {p.email || '—'}
+            </>
+          )}
+        />
+        <Queue
+          title="Brand partnerships"
+          resource="partnerships"
+          rows={data.partnershipOrders}
+          describe={(p) => (
+            <>
+              {p.packageName} · {money(p.amount / 100)}
+              {p.founding ? ' · Founding' : ''} · {p.email || '—'}
+            </>
+          )}
+        />
+        <Queue
+          title="Creator applications"
+          resource="creator-applications"
+          rows={data.creatorApplications}
+          describe={(c) => (
+            <>
+              {c.displayName} · @{c.handle} · {c.email || '—'}
+            </>
+          )}
+        />
+        <Queue
+          title="Creator designs"
+          resource="creator-designs"
+          rows={data.creatorDesigns}
+          describe={(d) => (
+            <>
+              {d.title} · {d.theme} · @{d.creatorHandle}
+            </>
+          )}
+        />
+        <Queue
+          title="Creator sales"
+          resource="creator-orders"
+          rows={data.creatorOrders}
+          describe={(o) => (
+            <>
+              {o.designTitle} · @{o.creatorHandle} · {money(o.amount / 100)} · commission {money(o.commission / 100)}
             </>
           )}
         />

@@ -59,3 +59,13 @@ export function startPreorderCheckout(args: PreorderCheckoutArgs) {
 export function startPlanCheckout(planId: string) {
   return startCheckout('/api/checkout/plan', { planId });
 }
+
+/** Start Stripe checkout for a Brand Partnership package by its id. */
+export function startPartnershipCheckout(packageId: string) {
+  return startCheckout('/api/checkout/partnership', { packageId });
+}
+
+/** Start Stripe checkout to buy a creator's design by its reference. */
+export function startCreatorDesignCheckout(designRef: string) {
+  return startCheckout('/api/checkout/creator-design', { designRef });
+}

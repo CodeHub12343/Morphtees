@@ -21,7 +21,7 @@ const UserSchema = new Schema(
     },
     name: { type: String, required: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
-    role: { type: String, enum: ['customer', 'staff'], default: 'customer', index: true },
+    role: { type: String, enum: ['customer', 'staff', 'creator'], default: 'customer', index: true },
   },
   { timestamps: true },
 );

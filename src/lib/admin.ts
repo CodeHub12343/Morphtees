@@ -10,6 +10,11 @@ import { PrintQuote } from '@/models/PrintQuote';
 import { SupportRequest } from '@/models/SupportRequest';
 import { Product } from '@/models/Product';
 import { Purchase } from '@/models/Purchase';
+import { PartnershipOrder } from '@/models/PartnershipOrder';
+import { CreatorProfile } from '@/models/CreatorProfile';
+import { Design } from '@/models/Design';
+import { CreatorOrder } from '@/models/CreatorOrder';
+import { User } from '@/models/User';
 import { STATUS_OPTIONS } from '@/lib/admin-shared';
 import type { SubmissionResource, AdminData, AdminProduct } from '@/lib/admin-shared';
 
@@ -46,24 +51,40 @@ export async function getAdminData(): Promise<AdminData> {
     printQuotes,
     supportRequests,
     purchases,
+    partnershipOrders,
+    creatorApplications,
+    creatorDesigns,
+    creatorOrders,
     poCount,
     drCount,
     pqCount,
     srCount,
     prodCount,
     purCount,
+    partCount,
+    caCount,
+    cdCount,
+    coCount,
   ] = await Promise.all([
     PreOrder.find().sort(recent).limit(50).lean().exec(),
     DesignRequest.find().sort(recent).limit(50).lean().exec(),
     PrintQuote.find().sort(recent).limit(50).lean().exec(),
     SupportRequest.find().sort(recent).limit(50).lean().exec(),
     Purchase.find().sort(recent).limit(50).lean().exec(),
+    PartnershipOrder.find().sort(recent).limit(50).lean().exec(),
+    CreatorProfile.find().sort(recent).limit(50).lean().exec(),
+    Design.find().sort(recent).limit(50).lean().exec(),
+    CreatorOrder.find().sort(recent).limit(50).lean().exec(),
     PreOrder.countDocuments(),
     DesignRequest.countDocuments(),
     PrintQuote.countDocuments(),
     SupportRequest.countDocuments(),
     Product.countDocuments(),
     Purchase.countDocuments(),
+    PartnershipOrder.countDocuments(),
+    CreatorProfile.countDocuments(),
+    Design.countDocuments(),
+    CreatorOrder.countDocuments(),
   ]);
 
   return {
@@ -73,6 +94,10 @@ export async function getAdminData(): Promise<AdminData> {
       'print-quotes': pqCount,
       'support-requests': srCount,
       purchases: purCount,
+      partnerships: partCount,
+      'creator-applications': caCount,
+      'creator-designs': cdCount,
+      'creator-orders': coCount,
       products: prodCount,
     },
     preOrders: preOrders.map((o) => ({
@@ -117,6 +142,41 @@ export async function getAdminData(): Promise<AdminData> {
       email: p.email ?? '',
       placedAt: iso((p as { createdAt?: Date }).createdAt),
     })),
+    partnershipOrders: partnershipOrders.map((p) => ({
+      reference: p.reference,
+      status: p.status,
+      packageName: p.packageName,
+      tier: p.tier,
+      amount: p.payment?.amount ?? 0,
+      founding: Boolean(p.foundingApplied),
+      email: p.email ?? '',
+      placedAt: iso((p as { createdAt?: Date }).createdAt),
+    })),
+    creatorApplications: creatorApplications.map((c) => ({
+      reference: c.reference,
+      status: c.status,
+      handle: c.handle,
+      displayName: c.displayName,
+      email: c.email ?? '',
+      placedAt: iso((c as { createdAt?: Date }).createdAt),
+    })),
+    creatorDesigns: creatorDesigns.map((d) => ({
+      reference: d.reference,
+      status: d.status,
+      title: d.title,
+      theme: d.theme,
+      creatorHandle: d.creatorHandle,
+      placedAt: iso((d as { createdAt?: Date }).createdAt),
+    })),
+    creatorOrders: creatorOrders.map((o) => ({
+      reference: o.reference,
+      status: o.status,
+      designTitle: o.designTitle,
+      creatorHandle: o.creatorHandle,
+      amount: o.payment?.amount ?? 0,
+      commission: o.commission?.amount ?? 0,
+      placedAt: iso((o as { createdAt?: Date }).createdAt),
+    })),
   };
 }
 
@@ -140,6 +200,10 @@ const MODELS = {
   'print-quotes': PrintQuote,
   'support-requests': SupportRequest,
   purchases: Purchase,
+  partnerships: PartnershipOrder,
+  'creator-applications': CreatorProfile,
+  'creator-designs': Design,
+  'creator-orders': CreatorOrder,
 } as const;
 
 export type UpdateStatusResult = { ok: true; status: string } | { ok: false; error: string };
@@ -159,6 +223,14 @@ export async function updateSubmissionStatus(
     .lean()
     .exec();
   if (!doc) return { ok: false, error: 'Not found.' };
+
+  // Approving a creator application promotes the account to the 'creator' role.
+  // (Access is also gated on the approved profile, so a stale JWT can't bypass it.)
+  if (resource === 'creator-applications' && status === 'approved') {
+    const userId = (doc as { userId?: string }).userId;
+    if (userId) await User.updateOne({ _id: userId }, { $set: { role: 'creator' } }).exec();
+  }
+
   return { ok: true, status };
 }
 

@@ -3,6 +3,10 @@ export const routes = {
   shop: '/shop',
   product: (slug: string) => `/product/${slug}`,
   portal: '/ai-portal',
+  partners: '/partners',
+  marketplace: '/marketplace',
+  creator: '/creator',
+  creatorStore: (handle: string) => `/creators/${handle}`,
   customPrint: '/custom-printing',
   support: '/support',
   cart: '/cart',
@@ -24,7 +28,7 @@ export const primaryNav = [
   { label: 'How It Works', href: routes.how },
   { label: 'T-Shirt Styles', href: routes.compare },
   { label: 'AI Creation Portal', href: routes.portal },
-  { label: 'Custom Printing', href: routes.customPrint },
+  { label: 'Sell With Us', href: routes.partners },
   { label: 'Support', href: routes.support },
 ];
 
@@ -48,6 +52,7 @@ export const navGroups: {
     title: 'Shop',
     items: [
       { label: 'All 20 designs', href: routes.shop, note: 'Space, wildlife, dinosaurs, dragons, ocean, robots' },
+      { label: 'Creator marketplace', href: routes.marketplace, note: 'Original designs from independent creators' },
       { label: 'T-shirt styles', href: routes.compare, note: 'Five ways to make one, side by side' },
       {
         label: 'How it works',
@@ -62,6 +67,7 @@ export const navGroups: {
     items: [
       { label: 'AI Creation Portal', href: routes.portal, note: 'Describe a design and get line art to color' },
       { label: 'Custom printing', href: routes.customPrint, note: 'Your own artwork, names, teams and bulk orders' },
+      { label: 'Sell with us', href: routes.partners, note: 'Creator & brand partnerships — design, publish, earn' },
     ],
   },
   {
@@ -79,6 +85,7 @@ export const footerColumns = [
     title: 'Shop',
     links: [
       { label: 'All designs', href: routes.shop },
+      { label: 'Creator marketplace', href: routes.marketplace },
       { label: 'Solar Active kits', href: routes.style('solar-kit') },
       { label: 'Classic color art', href: routes.style('classic') },
       { label: 'Blank tees', href: routes.style('blank-creative') },
@@ -89,6 +96,8 @@ export const footerColumns = [
     links: [
       { label: 'AI Creation Portal', href: routes.portal },
       { label: 'Custom printing', href: routes.customPrint },
+      { label: 'Creator & brand partnerships', href: routes.partners },
+      { label: 'Creator hub', href: routes.creator },
       { label: 'Design assistance', href: routes.support },
     ],
   },

@@ -181,6 +181,34 @@ export function AccountScreen({
         </Group>
 
         <Group>
+          <H3 as="h2" $size="18px">Sell your designs</H3>
+          <Empty>
+            Design solar-active tees and earn commissions. <Link href={routes.creator}>Open your creator hub →</Link>
+          </Empty>
+        </Group>
+
+        <Group>
+          <H3 as="h2" $size="18px">Brand partnerships</H3>
+          {summary.partnershipOrders.length === 0 ? (
+            <Empty>
+              No partnership yet. <Link href={routes.partners}>Explore creator &amp; brand partnerships →</Link>
+            </Empty>
+          ) : (
+            <Rows>
+              {summary.partnershipOrders.map((p) => (
+                <RowItem key={p.reference}>
+                  <span>
+                    <Ref>{p.reference}</Ref> · {p.packageName} · {money(p.amount / 100)}
+                    {p.placedAt && <Note style={{ marginTop: 2 }}>{date(p.placedAt)}</Note>}
+                  </span>
+                  <StatusPill>{p.status.replace(/_/g, ' ')}</StatusPill>
+                </RowItem>
+              ))}
+            </Rows>
+          )}
+        </Group>
+
+        <Group>
           <H3 as="h2" $size="18px">Support &amp; design requests</H3>
           {summary.supportRequests.length === 0 ? (
             <Empty>

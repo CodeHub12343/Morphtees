@@ -10,7 +10,11 @@ export type SubmissionResource =
   | 'design-requests'
   | 'print-quotes'
   | 'support-requests'
-  | 'purchases';
+  | 'purchases'
+  | 'partnerships'
+  | 'creator-applications'
+  | 'creator-designs'
+  | 'creator-orders';
 
 /** Allowed status values per resource, mirroring each model's enum. */
 export const STATUS_OPTIONS: Record<SubmissionResource, readonly string[]> = {
@@ -19,6 +23,10 @@ export const STATUS_OPTIONS: Record<SubmissionResource, readonly string[]> = {
   'print-quotes': ['received', 'quoted', 'approved', 'cancelled'],
   'support-requests': ['new', 'replied', 'closed'],
   purchases: ['pending_payment', 'paid', 'cancelled'],
+  partnerships: ['pending_payment', 'paid', 'cancelled'],
+  'creator-applications': ['pending', 'approved', 'rejected', 'suspended'],
+  'creator-designs': ['pending', 'approved', 'rejected'],
+  'creator-orders': ['pending_payment', 'paid', 'cancelled'],
 };
 
 export type AdminData = {
@@ -28,6 +36,10 @@ export type AdminData = {
   printQuotes: Array<{ reference: string; status: string; style: string; quantity: number; email: string; placedAt: string | null }>;
   supportRequests: Array<{ reference: string; status: string; kind: string; name: string; email: string; placedAt: string | null }>;
   purchases: Array<{ reference: string; status: string; planName: string; kind: string; amount: number; email: string; placedAt: string | null }>;
+  partnershipOrders: Array<{ reference: string; status: string; packageName: string; tier: string; amount: number; founding: boolean; email: string; placedAt: string | null }>;
+  creatorApplications: Array<{ reference: string; status: string; handle: string; displayName: string; email: string; placedAt: string | null }>;
+  creatorDesigns: Array<{ reference: string; status: string; title: string; theme: string; creatorHandle: string; placedAt: string | null }>;
+  creatorOrders: Array<{ reference: string; status: string; designTitle: string; creatorHandle: string; amount: number; commission: number; placedAt: string | null }>;
 };
 
 export type AdminProduct = {

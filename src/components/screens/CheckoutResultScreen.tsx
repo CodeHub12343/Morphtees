@@ -53,7 +53,7 @@ const Actions = styled.div`
 
 export function CheckoutResultScreen({ variant }: { variant: 'success' | 'cancelled' }) {
   const params = useSearchParams();
-  const type = params.get('type'); // 'preorder' | 'plan'
+  const type = params.get('type'); // 'preorder' | 'plan' | 'partnership'
   const reference = params.get('ref');
   const success = variant === 'success';
 
@@ -63,6 +63,8 @@ export function CheckoutResultScreen({ variant }: { variant: 'success' | 'cancel
   }, [success, type]);
 
   const isPreorder = type === 'preorder';
+  const isPartnership = type === 'partnership';
+  const isCreatorDesign = type === 'creator-design';
 
   return (
     <>
@@ -77,7 +79,11 @@ export function CheckoutResultScreen({ variant }: { variant: 'success' | 'cancel
             <Body $size="16px" $color="#5C5775">
               {isPreorder
                 ? 'Thanks — your pre-order is paid. We email a receipt and confirm sizes, shipping and final timing before your kit ships.'
-                : 'Thanks — your design-service plan is paid. We email your receipt and the next steps for your designs.'}
+                : isPartnership
+                  ? 'Thanks — your Brand Partnership setup is paid. We email your receipt and a welcome with the onboarding steps for your package.'
+                  : isCreatorDesign
+                    ? 'Thanks — your order is paid and the creator earns their commission on this sale. We email your receipt and confirm sizes and shipping before it ships.'
+                    : 'Thanks — your design-service plan is paid. We email your receipt and the next steps for your designs.'}
             </Body>
             {reference && <RefBox>Reference {reference}</RefBox>}
             <Note>
@@ -106,10 +112,10 @@ export function CheckoutResultScreen({ variant }: { variant: 'success' | 'cancel
             <Actions>
               <PrimaryButton
                 as={Link}
-                href={isPreorder ? routes.cart : routes.portal}
+                href={isPreorder ? routes.cart : isPartnership ? routes.partners : routes.portal}
                 style={{ textDecoration: 'none' }}
               >
-                {isPreorder ? 'Back to cart' : 'Back to the portal'}
+                {isPreorder ? 'Back to cart' : isPartnership ? 'Back to partnerships' : 'Back to the portal'}
               </PrimaryButton>
               <OutlineButton as={Link} href={routes.shop} style={{ textDecoration: 'none', minHeight: 48 }}>
                 Keep shopping

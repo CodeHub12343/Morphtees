@@ -3,6 +3,8 @@ import type Stripe from 'stripe';
 import { getStripe, isStripeConfigured } from '@/lib/stripe';
 import { markPreOrderPaid } from '@/lib/preorders';
 import { markPurchasePaid } from '@/lib/purchases';
+import { markPartnershipPaid } from '@/lib/partnerships-store';
+import { markCreatorOrderPaid } from '@/lib/creator-orders';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -47,6 +49,10 @@ export async function POST(req: NextRequest) {
         await markPreOrderPaid(reference, session.id);
       } else if (reference && kind === 'plan') {
         await markPurchasePaid(reference, session.id);
+      } else if (reference && kind === 'partnership') {
+        await markPartnershipPaid(reference, session.id);
+      } else if (reference && kind === 'creator-design') {
+        await markCreatorOrderPaid(reference, session.id);
       }
     }
   } catch (err) {

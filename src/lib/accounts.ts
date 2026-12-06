@@ -5,6 +5,7 @@ import { PreOrder } from '@/models/PreOrder';
 import { DesignRequest } from '@/models/DesignRequest';
 import { PrintQuote } from '@/models/PrintQuote';
 import { SupportRequest } from '@/models/SupportRequest';
+import { PartnershipOrder } from '@/models/PartnershipOrder';
 import type { RegisterInput } from '@/lib/validation/account';
 
 export type RegisterResult =
@@ -39,6 +40,7 @@ export type AccountSummary = {
   designRequests: Array<{ reference: string; status: string; prompt: string; placedAt: string | null }>;
   printQuotes: Array<{ reference: string; status: string; style: string; quantity: number; placedAt: string | null }>;
   supportRequests: Array<{ reference: string; status: string; kind: string; placedAt: string | null }>;
+  partnershipOrders: Array<{ reference: string; status: string; packageName: string; amount: number; placedAt: string | null }>;
 };
 
 const iso = (d: unknown) => (d instanceof Date ? d.toISOString() : null);
@@ -51,12 +53,15 @@ const iso = (d: unknown) => (d instanceof Date ? d.toISOString() : null);
 export async function getAccountSummary(userId: string, email: string): Promise<AccountSummary> {
   await connectToDatabase();
   const byUserOrEmail = { $or: [{ userId }, { 'contact.email': email }] };
+  // PartnershipOrder (like Purchase) stores the email at the top level, not under contact.
+  const byUserOrTopEmail = { $or: [{ userId }, { email }] };
 
-  const [preOrders, designRequests, printQuotes, supportRequests] = await Promise.all([
+  const [preOrders, designRequests, printQuotes, supportRequests, partnershipOrders] = await Promise.all([
     PreOrder.find(byUserOrEmail).sort({ createdAt: -1 }).limit(50).lean().exec(),
     DesignRequest.find({ userId }).sort({ createdAt: -1 }).limit(50).lean().exec(),
     PrintQuote.find(byUserOrEmail).sort({ createdAt: -1 }).limit(50).lean().exec(),
     SupportRequest.find(byUserOrEmail).sort({ createdAt: -1 }).limit(50).lean().exec(),
+    PartnershipOrder.find(byUserOrTopEmail).sort({ createdAt: -1 }).limit(50).lean().exec(),
   ]);
 
   return {
@@ -85,6 +90,13 @@ export async function getAccountSummary(userId: string, email: string): Promise<
       status: s.status,
       kind: s.kind,
       placedAt: iso((s as { createdAt?: Date }).createdAt),
+    })),
+    partnershipOrders: partnershipOrders.map((p) => ({
+      reference: p.reference,
+      status: p.status,
+      packageName: p.packageName,
+      amount: p.payment?.amount ?? 0,
+      placedAt: iso((p as { createdAt?: Date }).createdAt),
     })),
   };
 }
