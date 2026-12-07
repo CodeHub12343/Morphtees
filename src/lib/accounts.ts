@@ -40,7 +40,16 @@ export type AccountSummary = {
   designRequests: Array<{ reference: string; status: string; prompt: string; placedAt: string | null }>;
   printQuotes: Array<{ reference: string; status: string; style: string; quantity: number; placedAt: string | null }>;
   supportRequests: Array<{ reference: string; status: string; kind: string; placedAt: string | null }>;
-  partnershipOrders: Array<{ reference: string; status: string; packageName: string; amount: number; placedAt: string | null }>;
+  partnershipOrders: Array<{
+    reference: string;
+    status: string;
+    packageName: string;
+    amount: number;
+    plan: 'upfront' | 'milestones';
+    installmentsPaid: number;
+    installmentsTotal: number;
+    placedAt: string | null;
+  }>;
 };
 
 const iso = (d: unknown) => (d instanceof Date ? d.toISOString() : null);
@@ -91,12 +100,18 @@ export async function getAccountSummary(userId: string, email: string): Promise<
       kind: s.kind,
       placedAt: iso((s as { createdAt?: Date }).createdAt),
     })),
-    partnershipOrders: partnershipOrders.map((p) => ({
-      reference: p.reference,
-      status: p.status,
-      packageName: p.packageName,
-      amount: p.payment?.amount ?? 0,
-      placedAt: iso((p as { createdAt?: Date }).createdAt),
-    })),
+    partnershipOrders: partnershipOrders.map((p) => {
+      const installments = p.billing?.installments ?? [];
+      return {
+        reference: p.reference,
+        status: p.status,
+        packageName: p.packageName,
+        amount: p.payment?.amount ?? 0,
+        plan: (p.billing?.plan as 'upfront' | 'milestones') ?? 'upfront',
+        installmentsPaid: installments.filter((i) => i.status === 'paid').length,
+        installmentsTotal: installments.length,
+        placedAt: iso((p as { createdAt?: Date }).createdAt),
+      };
+    }),
   };
 }

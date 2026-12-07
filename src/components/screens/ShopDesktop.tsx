@@ -7,6 +7,8 @@ import { mq } from '@/styles/theme';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { TeeSwap } from '@/components/art/TeePhoto';
+import { CreatorDesignCard } from '@/components/art/CreatorDesignCard';
+import type { DesignView } from '@/lib/creators';
 import {
   Body,
   Card,
@@ -274,7 +276,7 @@ const CtaPanel = styled.div`
 
 const ALL = 'All styles';
 
-export function ShopDesktop() {
+export function ShopDesktop({ creatorDesigns = [] }: { creatorDesigns?: DesignView[] }) {
   const [style, setStyle] = useState(ALL);
   const [theme, setTheme] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -292,6 +294,20 @@ export function ShopDesktop() {
     if (q) out = out.filter((p) => (p.name + p.theme + p.blurb).toLowerCase().includes(q));
     return out;
   }, [activeStyle, theme, query]);
+
+  // Creator designs join the main grid under the same theme/search filters. The
+  // t-shirt-style filter maps to curated catalogue slugs only, so a specific
+  // style selection hides them (they are not part of those collections).
+  const creatorList = useMemo(() => {
+    if (activeStyle) return [];
+    let out = creatorDesigns;
+    if (theme) out = out.filter((d) => d.themeKey === theme);
+    const q = query.trim().toLowerCase();
+    if (q) out = out.filter((d) => (d.title + d.theme + d.blurb).toLowerCase().includes(q));
+    return out;
+  }, [creatorDesigns, activeStyle, theme, query]);
+
+  const total = list.length + creatorList.length;
 
   return (
     <>
@@ -379,8 +395,9 @@ export function ShopDesktop() {
         <Main>
           <Toolbar>
             <Body $size="14px">
-              Showing <strong>{list.length}</strong> {list.length === 1 ? 'design' : 'designs'} · filter: <strong>{style}</strong>
+              Showing <strong>{total}</strong> {total === 1 ? 'design' : 'designs'} · filter: <strong>{style}</strong>
               {theme ? ` · ${theme}` : ''}
+              {creatorList.length > 0 ? ` · incl. ${creatorList.length} by creators` : ''}
             </Body>
             <SortLabel>
               Sort by
@@ -396,7 +413,7 @@ export function ShopDesktop() {
             Every design is shown in sunlight. Hover or tap-and-hold a card to see the uncolored line art your kit actually ships with.
           </Body>
 
-          {list.length > 0 ? (
+          {total > 0 ? (
             <Grid $cols={4} $tablet={3} $mobile={2} $gap="20px">
               {list.map((p) => (
                 <ProductCard key={p.slug}>
@@ -409,13 +426,15 @@ export function ShopDesktop() {
                     <H3 $size="16px">{p.name}</H3>
                     <Body $size="13px">{p.blurb}</Body>
                     <CardFoot>
-                      <strong style={{ fontSize: 15 }}>{p.price}</strong>
                       <TextLink as={Link} href={routes.product(p.slug)} $size="13px">
                         View product
                       </TextLink>
                     </CardFoot>
                   </CardBody>
                 </ProductCard>
+              ))}
+              {creatorList.map((d) => (
+                <CreatorDesignCard key={d.reference} design={d} showCreator thumbWidth={150} />
               ))}
             </Grid>
           ) : (

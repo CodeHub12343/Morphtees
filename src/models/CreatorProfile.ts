@@ -31,6 +31,10 @@ const CreatorProfileSchema = new Schema(
       default: 'pending',
       index: true,
     },
+    /** The userId of the approved creator who referred this one (if any). */
+    referredBy: { type: String, default: null, index: true },
+    /** The referrer's handle at sign-up time, kept for display. */
+    referredByHandle: { type: String, default: '' },
   },
   { timestamps: true },
 );

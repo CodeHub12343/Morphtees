@@ -4,7 +4,7 @@ import Link from 'next/link';
 import styled from 'styled-components';
 import { mq } from '@/styles/theme';
 import { Logo } from '@/components/brand/Logo';
-import { footerColumns, preorderNote, routes, tagline } from '@/data/site';
+import { footerColumns, KICKSTARTER_URL, preorderNote, routes, tagline } from '@/data/site';
 
 /**
  * The desktop footer. It used to be four flat lists of blue text; it now opens
@@ -278,11 +278,11 @@ export function BackToTop({ className }: { className?: string }) {
   );
 }
 
-/** The last column is not in the data file: it is the pre-order path itself. */
+/** The last column is not in the data file: it is the Kickstarter path itself. */
 const preorderColumn = {
-  title: 'Pre-order',
+  title: 'Kickstarter',
   links: [
-    { label: 'Cart & checkout', href: routes.cart },
+    { label: 'Back us on Kickstarter', href: KICKSTARTER_URL },
     { label: 'Compare the five styles', href: routes.compare },
     { label: 'Sizing and care', href: routes.support },
   ],

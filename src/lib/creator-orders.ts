@@ -17,6 +17,8 @@ export type NewOrderInput = {
   amount: number; // cents, priced on the server from the Design
   buyerUserId?: string | null;
   buyerEmail?: string;
+  /** Collaborator split, resolved from the Design; null when there is none. */
+  collaborator?: { userId: string; handle: string; split: number } | null;
 };
 
 export type CreatedCreatorOrder = { reference: string; amount: number };
@@ -35,6 +37,14 @@ export async function createCreatorOrder(input: NewOrderInput): Promise<CreatedC
         buyerUserId: input.buyerUserId ?? null,
         buyerEmail: input.buyerEmail ?? '',
         status: 'pending_payment',
+        collaborator: input.collaborator
+          ? {
+              userId: input.collaborator.userId,
+              handle: input.collaborator.handle,
+              split: input.collaborator.split,
+              amount: 0,
+            }
+          : { userId: '', handle: '', split: 0, amount: 0 },
         payment: { provider: 'stripe', amount: input.amount, currency: 'usd' },
       });
       return { reference: doc.reference, amount: input.amount };
@@ -73,7 +83,14 @@ export async function markCreatorOrderPaid(reference: string, sessionId: string)
     status: 'paid',
   }).exec();
   const level = levelForSales(priorSales);
-  const commissionCents = Math.round((order.payment?.amount ?? 0) * level.rate);
+  const totalCommission = Math.round((order.payment?.amount ?? 0) * level.rate);
+
+  // Split: the collaborator earns their percent of the total commission; the
+  // owning creator earns the remainder. Rounding favours the owner.
+  const collab = order.collaborator;
+  const collabSplit = collab?.userId && collab.split > 0 ? collab.split : 0;
+  const collabAmount = collabSplit > 0 ? Math.round((totalCommission * collabSplit) / 100) : 0;
+  const ownerAmount = totalCommission - collabAmount;
 
   // `status: { $ne: 'paid' }` keeps this idempotent if Stripe retries the event.
   await CreatorOrder.updateOne(
@@ -85,14 +102,44 @@ export async function markCreatorOrderPaid(reference: string, sessionId: string)
           level: level.level,
           levelName: level.name,
           rate: level.rate,
-          amount: commissionCents,
+          amount: ownerAmount,
         },
+        'collaborator.amount': collabAmount,
         'payment.status': 'paid',
         'payment.stripeSessionId': sessionId,
         'payment.paidAt': new Date(),
       },
     },
   ).exec();
+}
+
+/**
+ * Total commission a creator has earned across paid sales, in cents — both as
+ * the owning creator and as a collaborator on others' designs. Shared by the
+ * earnings dashboard and the payout balance so the two never drift.
+ */
+export async function lifetimeCommissionCents(creatorId: string): Promise<number> {
+  await connectToDatabase();
+  const rows = await CreatorOrder.aggregate<{ own: number; collab: number }>([
+    {
+      $match: {
+        status: 'paid',
+        $or: [{ creatorId }, { 'collaborator.userId': creatorId }],
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        own: {
+          $sum: { $cond: [{ $eq: ['$creatorId', creatorId] }, '$commission.amount', 0] },
+        },
+        collab: {
+          $sum: { $cond: [{ $eq: ['$collaborator.userId', creatorId] }, '$collaborator.amount', 0] },
+        },
+      },
+    },
+  ]).exec();
+  return (rows[0]?.own ?? 0) + (rows[0]?.collab ?? 0);
 }
 
 export type CreatorEarnings = {
@@ -102,8 +149,9 @@ export type CreatorEarnings = {
     reference: string;
     designTitle: string;
     amount: number; // sale price, cents
-    commission: number; // cents
+    commission: number; // the creator's own share for this sale, cents
     rate: number;
+    role: 'owner' | 'collaborator';
     placedAt: string | null;
   }>;
 };
@@ -111,29 +159,41 @@ export type CreatorEarnings = {
 /** Everything the creator's earnings dashboard shows: paid sales and commission. */
 export async function getCreatorEarnings(creatorId: string): Promise<CreatorEarnings> {
   await connectToDatabase();
-  const orders = await CreatorOrder.find({ creatorId, status: 'paid' })
-    .sort({ 'payment.paidAt': -1, createdAt: -1 })
-    .limit(100)
-    .lean()
-    .exec();
 
-  const earningsCents = orders.reduce((sum, o) => sum + (o.commission?.amount ?? 0), 0);
+  // Sales span designs this creator owns AND designs where they are a credited
+  // collaborator, so the dashboard shows every dollar they earned.
+  const [earningsCents, shirtsSold, orders] = await Promise.all([
+    lifetimeCommissionCents(creatorId),
+    CreatorOrder.countDocuments({ creatorId, status: 'paid' }).exec(),
+    CreatorOrder.find({
+      status: 'paid',
+      $or: [{ creatorId }, { 'collaborator.userId': creatorId }],
+    })
+      .sort({ 'payment.paidAt': -1, createdAt: -1 })
+      .limit(10)
+      .lean()
+      .exec(),
+  ]);
 
   return {
-    shirtsSold: orders.length,
+    shirtsSold,
     earningsCents,
-    recent: orders.slice(0, 10).map((o) => ({
-      reference: o.reference,
-      designTitle: o.designTitle,
-      amount: o.payment?.amount ?? 0,
-      commission: o.commission?.amount ?? 0,
-      rate: o.commission?.rate ?? 0,
-      placedAt:
-        o.payment?.paidAt instanceof Date
-          ? o.payment.paidAt.toISOString()
-          : (o as { createdAt?: Date }).createdAt instanceof Date
-            ? (o as { createdAt: Date }).createdAt.toISOString()
-            : null,
-    })),
+    recent: orders.map((o) => {
+      const isOwner = String(o.creatorId) === creatorId;
+      return {
+        reference: o.reference,
+        designTitle: o.designTitle,
+        amount: o.payment?.amount ?? 0,
+        commission: isOwner ? (o.commission?.amount ?? 0) : (o.collaborator?.amount ?? 0),
+        rate: isOwner ? (o.commission?.rate ?? 0) : (o.collaborator?.split ?? 0) / 100,
+        role: isOwner ? 'owner' : 'collaborator',
+        placedAt:
+          o.payment?.paidAt instanceof Date
+            ? o.payment.paidAt.toISOString()
+            : (o as { createdAt?: Date }).createdAt instanceof Date
+              ? (o as { createdAt: Date }).createdAt.toISOString()
+              : null,
+      };
+    }),
   };
 }

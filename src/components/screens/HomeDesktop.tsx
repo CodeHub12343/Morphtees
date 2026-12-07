@@ -33,7 +33,16 @@ import {
   Tag,
   TextLink,
 } from '@/components/ui/primitives';
-import { aiPlans, benefits, howItWorks, preorderNote, routes } from '@/data/site';
+import {
+  aiPlans,
+  benefits,
+  howItWorks,
+  KICKSTARTER_CTA,
+  KICKSTARTER_URL,
+  platformFeatures,
+  preorderNote,
+  routes,
+} from '@/data/site';
 import { featured, heroDesign } from '@/data/products';
 import { styles } from '@/data/styles';
 
@@ -512,6 +521,162 @@ const PinkText = styled.p`
   color: #ffe4f2;
 `;
 
+/* ----- the creator-economy showcase: a feature banner over a tile row ----- */
+
+const FeatureBanner = styled(Link)`
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 36px 40px;
+  margin-bottom: 22px;
+  border-radius: 26px;
+  background: radial-gradient(130% 160% at 0% 0%, #2d1f63 0%, #140f36 60%, #0b0a1f 100%);
+  color: ${({ theme }) => theme.colors.white};
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+  &:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  h3 {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 32px;
+    line-height: 1.08;
+    letter-spacing: -0.6px;
+    margin: 12px 0 10px;
+  }
+  p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: ${({ theme }) => theme.colors.lavender};
+    max-width: 520px;
+  }
+
+  ${mq.mobile} {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px;
+  }
+`;
+
+const FeatureTag = styled.span<{ $accent: string }>`
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: ${({ $accent }) => $accent};
+  color: #1a1730;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+`;
+
+const FeatureCtaRow = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-weight: 700;
+  font-size: 15px;
+  color: ${({ theme }) => theme.colors.solar};
+`;
+
+const FeatureSide = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: center;
+
+  span {
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.lavender};
+  }
+
+  ${mq.mobile} {
+    display: none;
+  }
+`;
+
+const TileGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+
+  ${mq.tablet} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  ${mq.mobile} {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const FeatureTile = styled(Link)<{ $tint: string; $accent: string }>`
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 190px;
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: ${({ $tint }) => $tint};
+  border: 1px solid rgba(20, 17, 42, 0.05);
+  color: ${({ theme }) => theme.colors.ink};
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+  &:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #5c5775;
+  }
+  strong {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 18px;
+    line-height: 1.2;
+  }
+`;
+
+const TileTag = styled.span<{ $accent: string }>`
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: ${({ $accent }) => $accent};
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+`;
+
+const TileCta = styled.span<{ $accent: string }>`
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: ${({ $accent }) => $accent};
+`;
+
 /* ----------------------------------------------------------- component */
 
 export function HomeDesktop() {
@@ -539,15 +704,15 @@ export function HomeDesktop() {
             the design reveals its vibrant colors.
           </HeroSub>
           <Row $gap="14px">
-            <PrimaryButton as={Link} href={routes.shop}>
-              Shop 20 Designs
+            <PrimaryButton as="a" href={KICKSTARTER_URL} target="_blank" rel="noopener noreferrer">
+              {KICKSTARTER_CTA}
             </PrimaryButton>
-            <OutlineButton as={Link} href={routes.portal} $onDark>
-              Create with the AI Portal
+            <OutlineButton as={Link} href={routes.shop} $onDark>
+              Shop 20 Designs
             </OutlineButton>
           </Row>
           <HeroMeta>
-            Kits from $39.99 · Pre-order now · Kid-safe, non-toxic markers included
+            Launching on Kickstarter · Back us early · Kid-safe, non-toxic markers included
           </HeroMeta>
         </HeroCopy>
 
@@ -753,7 +918,6 @@ export function HomeDesktop() {
               <Tag $bg={st.tint}>{`STYLE ${i + 1}`}</Tag>
               <H3>{st.title}</H3>
               <Body>{st.cardBody}</Body>
-              <strong style={{ fontSize: 14 }}>{st.priceFrom}</strong>
               <TextLink as={Link} href={routes.style(st.slug)} style={{ marginTop: 'auto' }}>
                 Browse this style →
               </TextLink>
@@ -780,7 +944,6 @@ export function HomeDesktop() {
                 <H3 $size="18px">{p.name}</H3>
                 <Body $size="14px">{p.blurb}</Body>
                 <CardFoot>
-                  <strong style={{ fontSize: 16 }}>{p.price}</strong>
                   <TextLink as={Link} href={routes.product(p.slug)} $size="14px">
                     View product
                   </TextLink>
@@ -840,6 +1003,54 @@ export function HomeDesktop() {
           </PromoPanel>
         </Row>
       </Band>
+
+      <Section id="create-sell" $bg="#F6F5FB">
+        <HeadRow>
+          <H2>More ways to create, sell &amp; partner</H2>
+          <TextLink as={Link} href={routes.marketplace} $size="16px">
+            Explore the marketplace →
+          </TextLink>
+        </HeadRow>
+        <Lede>
+          Beyond our own designs — a creator economy, brand partnerships and a global manufacturing
+          opportunity, all in one place.
+        </Lede>
+
+        {(() => {
+          const feature = platformFeatures.find((f) => f.feature) ?? platformFeatures[0];
+          const tiles = platformFeatures.filter((f) => !f.feature);
+          return (
+            <>
+              <FeatureBanner href={feature.href}>
+                <div>
+                  <FeatureTag $accent={feature.accent}>{feature.tag}</FeatureTag>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.body}</p>
+                  <FeatureCtaRow>
+                    {feature.cta} <span aria-hidden="true">→</span>
+                  </FeatureCtaRow>
+                </div>
+                <FeatureSide aria-hidden="true">
+                  {tiles.map((t) => (
+                    <span key={t.key}>{t.tag}</span>
+                  ))}
+                </FeatureSide>
+              </FeatureBanner>
+
+              <TileGrid>
+                {tiles.map((t) => (
+                  <FeatureTile key={t.key} href={t.href} $tint={t.tint} $accent={t.accent}>
+                    <TileTag $accent={t.accent}>{t.tag}</TileTag>
+                    <strong>{t.title}</strong>
+                    <p>{t.body}</p>
+                    <TileCta $accent={t.accent}>{t.cta} →</TileCta>
+                  </FeatureTile>
+                ))}
+              </TileGrid>
+            </>
+          );
+        })()}
+      </Section>
 
       <Section>
         <H2 style={{ marginBottom: 28 }}>Why families choose MorphTees</H2>

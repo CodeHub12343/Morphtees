@@ -4,8 +4,14 @@ export const routes = {
   product: (slug: string) => `/product/${slug}`,
   portal: '/ai-portal',
   partners: '/partners',
+  manufacturing: '/manufacturing',
+  manufacturingApply: '/manufacturing/apply',
+  manufacturingAgreement: '/manufacturing/agreement',
+  manufacturingDashboard: '/manufacturing/dashboard',
+  investors: '/investors',
   marketplace: '/marketplace',
   creator: '/creator',
+  studio: '/creator/studio',
   creatorStore: (handle: string) => `/creators/${handle}`,
   customPrint: '/custom-printing',
   support: '/support',
@@ -22,6 +28,18 @@ export const routes = {
   howMobile: '/#how-mobile',
   styles: '/#styles',
 };
+
+/**
+ * Kickstarter pre-launch mode.
+ *
+ * The first run funds through Kickstarter, so the shop is price-free for now:
+ * tee/kit/style product prices, cart and checkout are hidden, and the buy
+ * actions point to the campaign instead. Partnership and sponsorship pricing is
+ * unaffected. Set `KICKSTARTER_URL` to the live campaign link when it goes up
+ * (placeholder for now), and this is the single place to change it.
+ */
+export const KICKSTARTER_URL = 'https://www.kickstarter.com/';
+export const KICKSTARTER_CTA = 'Back us on Kickstarter';
 
 export const primaryNav = [
   { label: 'Shop', href: routes.shop },
@@ -106,9 +124,89 @@ export const footerColumns = [
     links: [
       { label: 'About MorphTees', href: routes.about },
       { label: 'Solar ink technology', href: routes.how },
+      { label: 'Manufacturing partnership', href: routes.manufacturing },
+      { label: 'Investor inquiries', href: routes.investors },
       { label: 'Contact', href: routes.support },
       { label: 'Your account', href: routes.account },
     ],
+  },
+];
+
+/**
+ * The creator-economy and partnership destinations, surfaced together on the
+ * home page so visitors can discover and reach everything the site now offers
+ * beyond our own catalogue. `feature` marks the one shown large; the rest tile
+ * beside it. Order is the order they appear.
+ */
+export type PlatformFeature = {
+  key: string;
+  feature: boolean;
+  tag: string;
+  title: string;
+  body: string;
+  href: string;
+  cta: string;
+  /** Light tint for the tile background. */
+  tint: string;
+  /** Accent for the tag, number and link. */
+  accent: string;
+};
+
+export const platformFeatures: PlatformFeature[] = [
+  {
+    key: 'creator',
+    feature: true,
+    tag: 'Creator Program',
+    title: 'Design, publish & earn',
+    body: 'Open your creator hub, submit solar-active designs and get your own storefront — then earn progressive commissions, up to 35%, as your lifetime sales grow.',
+    href: routes.creator,
+    cta: 'Open the creator hub',
+    tint: '',
+    accent: '#FFC425',
+  },
+  {
+    key: 'marketplace',
+    feature: false,
+    tag: 'Marketplace',
+    title: 'Shop creator designs',
+    body: 'Original solar-active tees from independent creators — now woven into the main shop and the marketplace.',
+    href: routes.marketplace,
+    cta: 'Browse the marketplace',
+    tint: '#FFE9F4',
+    accent: '#B4245C',
+  },
+  {
+    key: 'studio',
+    feature: false,
+    tag: 'Creator Studio',
+    title: 'Design in the Studio',
+    body: 'An immersive editor: pick a solar colour kit, preview indoors and in sunlight, and save drafts as you go.',
+    href: routes.studio,
+    cta: 'Open the Studio',
+    tint: '#EEF3FF',
+    accent: '#3B6FE0',
+  },
+  {
+    key: 'partners',
+    feature: false,
+    tag: 'For brands',
+    title: 'Creator & brand partnerships',
+    body: 'Launch a brand with artwork, samples, a storefront and marketing — pay in full or in milestones.',
+    href: routes.partners,
+    cta: 'See partnership packages',
+    tint: '#FFF4D6',
+    accent: '#92610A',
+  },
+  {
+    key: 'manufacturing',
+    feature: false,
+    tag: 'Manufacturing',
+    title: 'Become our global partner',
+    body: 'One exclusive manufacturing & shipping partner for our Kickstarter campaign — with a ten-year sponsorship.',
+    href: routes.manufacturing,
+    cta: 'Explore the opportunity',
+    tint: '#EDE7FF',
+    accent: '#7C3AED',
   },
 ];
 

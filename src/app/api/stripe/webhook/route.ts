@@ -5,6 +5,7 @@ import { markPreOrderPaid } from '@/lib/preorders';
 import { markPurchasePaid } from '@/lib/purchases';
 import { markPartnershipPaid } from '@/lib/partnerships-store';
 import { markCreatorOrderPaid } from '@/lib/creator-orders';
+import { activateManufacturingPartner } from '@/lib/manufacturing-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -53,6 +54,10 @@ export async function POST(req: NextRequest) {
         await markPartnershipPaid(reference, session.id);
       } else if (reference && kind === 'creator-design') {
         await markCreatorOrderPaid(reference, session.id);
+      } else if (reference && kind === 'manufacturing-retainer') {
+        // Claims the one exclusive manufacturing slot — the partial unique index
+        // guarantees at most one partner ever activates.
+        await activateManufacturingPartner(reference, session.id);
       }
     }
   } catch (err) {

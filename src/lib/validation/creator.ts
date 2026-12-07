@@ -37,6 +37,14 @@ export const creatorApplicationSchema = z.object({
     })
     .optional()
     .default({ website: '', instagram: '', x: '', tiktok: '' }),
+  /** Optional handle of the creator who referred this applicant. */
+  referredBy: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(32)
+    .optional()
+    .default(''),
 });
 
 export type CreatorApplicationInput = z.infer<typeof creatorApplicationSchema>;
@@ -70,6 +78,39 @@ export const designSubmissionSchema = z.object({
   lineArt: z.enum(['rocket', 'simple', 'free']).default('rocket'),
   c1: hex,
   c2: hex,
+  /** Optional collaborator handle; if set, they share the commission. */
+  collaboratorHandle: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(32)
+    .optional()
+    .default(''),
+  /** The collaborator's share of commission, percent (0–50). */
+  collaboratorSplit: z.coerce.number().int().min(0).max(50).optional().default(0),
 });
 
 export type DesignSubmissionInput = z.infer<typeof designSubmissionSchema>;
+
+/* --------------------------------------------------- studio draft */
+
+/**
+ * A Creator Studio draft. Every field is optional with a safe default, so a
+ * work-in-progress can always be saved. The strict rules (required title, hex
+ * colours, valid price) are enforced by `designSubmissionSchema` at submit time.
+ */
+export const designDraftSchema = z.object({
+  title: z.string().trim().max(80).optional().default(''),
+  themeKey: z.enum(DESIGN_THEMES).optional().default('Space'),
+  blurb: z.string().trim().max(240).optional().default(''),
+  detail: z.string().trim().max(1200).optional().default(''),
+  badge: z.enum(['Solar Kit', 'Classic', 'Premium']).optional().default('Solar Kit'),
+  price: z.string().trim().max(16).optional().default('$69.99'),
+  lineArt: z.enum(['rocket', 'simple', 'free']).optional().default('rocket'),
+  c1: z.string().trim().max(7).optional().default('#7C3AED'),
+  c2: z.string().trim().max(7).optional().default('#FF2D95'),
+  collaboratorHandle: z.string().trim().toLowerCase().max(32).optional().default(''),
+  collaboratorSplit: z.coerce.number().int().min(0).max(50).optional().default(0),
+});
+
+export type DesignDraftInput = z.infer<typeof designDraftSchema>;

@@ -1,18 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import styled from 'styled-components';
 import { TeeThumb } from '@/components/art/TeeArt';
-import { Card, Note, Pill, PrimaryButton } from '@/components/ui/primitives';
-import { routes } from '@/data/site';
-import { startCreatorDesignCheckout } from '@/lib/client/checkout';
+import { Card, Note, Pill, SolarButton } from '@/components/ui/primitives';
+import { KICKSTARTER_CTA, KICKSTARTER_URL, routes } from '@/data/site';
 import type { DesignView } from '@/lib/creators';
 
 /**
- * A buyable creator-design card, shared by the public storefront and the
- * marketplace. The tee is rendered from the design's colours (no uploads); Buy
- * starts a server-priced Stripe checkout for that one design.
+ * A creator-design card, shared by the public storefront and the marketplace.
+ * The tee is rendered from the design's colours (no uploads). During the
+ * Kickstarter pre-launch the shop is price-free, so the card shows no price and
+ * the action points to the campaign instead of a checkout.
  */
 
 const Inner = styled.div`
@@ -23,19 +22,10 @@ const Inner = styled.div`
   text-align: center;
 `;
 
-const Price = styled.strong`
-  font-size: 16px;
-  font-family: ${({ theme }) => theme.fonts.heading};
-`;
-
 const ByLink = styled(Link)`
   font-size: 12px;
   font-weight: 600;
   color: ${({ theme }) => theme.colors.violetDeep};
-`;
-
-const ErrorNote = styled(Note)`
-  color: ${({ theme }) => theme.colors.magenta};
 `;
 
 export function CreatorDesignCard({
@@ -47,19 +37,6 @@ export function CreatorDesignCard({
   showCreator?: boolean;
   thumbWidth?: number;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function buy() {
-    setError(null);
-    setBusy(true);
-    const result = await startCreatorDesignCheckout(design.reference);
-    if (!result.ok) {
-      setBusy(false);
-      setError(result.error);
-    }
-  }
-
   return (
     <Card $pad="18px" $gap="10px">
       <Inner>
@@ -70,17 +47,17 @@ export function CreatorDesignCard({
         {showCreator && design.creatorHandle && (
           <ByLink href={routes.creatorStore(design.creatorHandle)}>by @{design.creatorHandle}</ByLink>
         )}
-        <Price>{design.price}</Price>
       </Inner>
-      <PrimaryButton
-        type="button"
-        onClick={buy}
-        disabled={busy}
-        aria-label={`Buy ${design.title} for ${design.price}`}
+      <SolarButton
+        as="a"
+        href={KICKSTARTER_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ textDecoration: 'none', justifyContent: 'center' }}
+        aria-label={`${KICKSTARTER_CTA} — ${design.title}`}
       >
-        {busy ? 'Starting…' : 'Buy'}
-      </PrimaryButton>
-      {error && <ErrorNote>{error}</ErrorNote>}
+        {KICKSTARTER_CTA}
+      </SolarButton>
     </Card>
   );
 }

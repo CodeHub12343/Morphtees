@@ -28,11 +28,26 @@ const CreatorOrderSchema = new Schema(
       default: 'pending_payment',
       index: true,
     },
-    /** Commission snapshot, filled when the order is marked paid. */
+    /**
+     * Commission snapshot, filled when the order is marked paid. `amount` is the
+     * OWNING creator's net share — the total commission minus any collaborator
+     * share recorded below.
+     */
     commission: {
       level: { type: Number, default: 0 },
       levelName: { type: String, default: '' },
       rate: { type: Number, default: 0 }, // fraction, e.g. 0.05
+      amount: { type: Number, default: 0 }, // cents, owner's net share
+    },
+    /**
+     * Optional collaborator split, snapshotted from the Design at order creation.
+     * `amount` is filled when the order is marked paid. `userId`/`handle`/`split`
+     * are empty/zero when the design had no valid collaborator.
+     */
+    collaborator: {
+      userId: { type: String, default: '', index: true },
+      handle: { type: String, default: '' },
+      split: { type: Number, default: 0 }, // percent
       amount: { type: Number, default: 0 }, // cents
     },
     payment: {

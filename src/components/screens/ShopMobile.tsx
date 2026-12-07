@@ -6,9 +6,11 @@ import styled from 'styled-components';
 import { MobileFooter, MobileSubHeader } from '@/components/layout/MobileChrome';
 import { TeeArt } from '@/components/art/TeeArt';
 import { TeeFlipButton, TeeSwap } from '@/components/art/TeePhoto';
+import { CreatorDesignCard } from '@/components/art/CreatorDesignCard';
 import { Rail, Sheet, StickyBar, VisuallyHidden } from '@/components/ui/primitives';
 import { products, themes } from '@/data/products';
 import { routes } from '@/data/site';
+import type { DesignView } from '@/lib/creators';
 
 const Wrap = styled.div`
   display: flex;
@@ -307,7 +309,7 @@ const THEME_TINTS: Record<string, string> = {
   Robots: '#EFF1F6',
 };
 
-export function ShopMobile() {
+export function ShopMobile({ creatorDesigns = [] }: { creatorDesigns?: DesignView[] }) {
   const [filter, setFilter] = useState('All styles');
   const [theme, setTheme] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -326,6 +328,18 @@ export function ShopMobile() {
     if (q) out = out.filter((p) => (p.name + p.theme + p.blurb).toLowerCase().includes(q));
     return out;
   }, [filter, theme, query]);
+
+  // Creator designs honour the same badge/theme/search filters and sit in their
+  // own section below the catalogue grid.
+  const creatorList = useMemo(() => {
+    const def = FILTERS.find((f) => f.label === filter);
+    let out = creatorDesigns;
+    if (def && 'badge' in def && def.badge) out = out.filter((d) => d.badge === def.badge);
+    if (theme) out = out.filter((d) => d.themeKey === theme);
+    const q = query.trim().toLowerCase();
+    if (q) out = out.filter((d) => (d.title + d.theme + d.blurb).toLowerCase().includes(q));
+    return out;
+  }, [creatorDesigns, filter, theme, query]);
 
   const shown = list.slice(0, limit);
   const themeTiles = Object.keys(THEME_ICONS);
@@ -407,7 +421,6 @@ export function ShopMobile() {
                   Space &amp; astronauts · Solar kit
                 </span>
               </span>
-              <strong style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 18 }}>{week.price}</strong>
             </WeekMeta>
           </WeekCard>
         </section>
@@ -478,10 +491,7 @@ export function ShopMobile() {
                       >
                         {p.name}
                       </MiniLink>
-                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                        <span style={{ fontSize: 10, color: '#7A739E' }}>{p.themeKey}</span>
-                        <strong style={{ fontSize: 13 }}>{p.price}</strong>
-                      </span>
+                      <span style={{ fontSize: 10, color: '#7A739E' }}>{p.themeKey}</span>
                     </MiniMeta>
                   </MiniCard>
                 ))}
@@ -498,6 +508,25 @@ export function ShopMobile() {
             </p>
           )}
         </section>
+
+        {creatorList.length > 0 && (
+          <section>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+              <h2 style={{ fontSize: 20, letterSpacing: '-0.4px' }}>By MorphTees creators</h2>
+              <Link href={routes.marketplace} style={{ fontSize: 13, fontWeight: 600, color: '#5B21B6', textDecoration: 'none' }}>
+                See all →
+              </Link>
+            </div>
+            <p style={{ margin: '0 0 12px', fontSize: 12, lineHeight: 1.5, color: '#7A739E' }}>
+              Original solar-active designs from independent creators. Every purchase supports the artist.
+            </p>
+            <Grid2>
+              {creatorList.slice(0, 6).map((d) => (
+                <CreatorDesignCard key={d.reference} design={d} showCreator thumbWidth={132} />
+              ))}
+            </Grid2>
+          </section>
+        )}
 
         <MakeCard>
           <h2>Not the one? Make your own.</h2>

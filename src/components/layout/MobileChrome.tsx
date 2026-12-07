@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { Logo } from '@/components/brand/Logo';
 import { NavOverlay } from '@/components/layout/NavOverlay';
-import { footerColumns, preorderNote, routes, tagline } from '@/data/site';
+import { footerColumns, KICKSTARTER_URL, preorderNote, routes, tagline } from '@/data/site';
 
 /* --------------------------------------------------------- shared pieces */
 
@@ -68,55 +68,6 @@ function MenuIcon({ color = 'currentColor' }: { color?: string }) {
         <path d="M1 13h12" />
       </g>
     </svg>
-  );
-}
-
-function CartIcon({ color = 'currentColor' }: { color?: string }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none">
-      <path
-        d="M2 2h2l2.2 9.2h8.1L17 5H6"
-        stroke={color}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="7.5" cy="15" r="1.4" fill={color} />
-      <circle cx="13.5" cy="15" r="1.4" fill={color} />
-    </svg>
-  );
-}
-
-const CartCount = styled.span<{ $light?: boolean }>`
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: ${({ theme }) => theme.colors.solar};
-  color: ${({ theme }) => theme.colors.ink};
-  font-size: 11px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const CartWrap = styled.div`
-  position: relative;
-  flex: 0 0 auto;
-`;
-
-function CartControl({ light, count = 0 }: { light?: boolean; count?: number }) {
-  return (
-    <CartWrap>
-      <IconLink href={routes.cart} $light={light} aria-label={`Open cart, ${count} items`}>
-        <CartIcon color={light ? '#1A1730' : '#FFFFFF'} />
-      </IconLink>
-      {count > 0 && <CartCount aria-hidden="true">{count}</CartCount>}
-    </CartWrap>
   );
 }
 
@@ -383,9 +334,9 @@ const FootTop = styled.button<{ $dark: boolean }>`
 
 /** The pre-order path, the same extra column the desktop footer carries. */
 const preorderColumn = {
-  title: 'Pre-order',
+  title: 'Kickstarter',
   links: [
-    { label: 'Cart & checkout', href: routes.cart },
+    { label: 'Back us on Kickstarter', href: KICKSTARTER_URL },
     { label: 'Compare the styles', href: routes.compare },
     { label: 'Sizing and care', href: routes.support },
   ],
@@ -516,7 +467,7 @@ export function MobileSubHeader({
           >
             <MenuIcon />
           </IconButton>
-          {right ?? <CartControl light={light} />}
+          {right}
         </SubRight>
       </SubBar>
 

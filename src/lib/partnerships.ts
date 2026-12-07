@@ -205,6 +205,60 @@ export const PACKAGES: readonly Partnership[] = [
  */
 export const FOUNDING = { active: true, cap: 100 } as const;
 
+/**
+ * Milestone (installment) billing for larger packages.
+ *
+ * Packages whose charged price is at least `MILESTONE_MIN_CENTS` may be paid in
+ * these installments instead of in full. The FIRST installment is charged at
+ * checkout through the normal Stripe Checkout path; the remaining installments
+ * are recorded on the order as a schedule and charged later. Collecting those
+ * later installments (a billing job, or Stripe invoices once the creator
+ * agreement is signed) is a deliberate integration point — this phase ships the
+ * schedule and the first real payment, not automated future charges.
+ *
+ * The fractions sum to 1; the first installment absorbs any rounding remainder
+ * so the installments always add back to the contract total to the exact cent.
+ * Like every figure here, the threshold and split are PROPOSED program terms,
+ * pending legal review of the creator agreement — change them here only.
+ */
+export const MILESTONE_MIN_CENTS = 49900; // $499 — the Brand Launch tier and up
+
+export const MILESTONE_SPLITS: readonly { label: string; dueLabel: string; fraction: number }[] = [
+  { label: 'Onboarding', dueLabel: 'Due today', fraction: 0.5 },
+  { label: 'Design approval', dueLabel: '~30 days', fraction: 0.25 },
+  { label: 'Launch', dueLabel: '~60 days', fraction: 0.25 },
+];
+
+export type MilestoneInstallment = {
+  index: number;
+  label: string;
+  dueLabel: string;
+  /** Amount for this installment, in cents. */
+  amount: number;
+};
+
+/** Whether a charged price (in cents) qualifies for milestone billing. */
+export function supportsMilestones(chargedCents: number): boolean {
+  return chargedCents >= MILESTONE_MIN_CENTS;
+}
+
+/**
+ * Split a total (in cents) into the milestone installments. The first
+ * installment takes any rounding remainder, so the parts always sum to
+ * `totalCents` exactly — the buyer is never over- or under-charged by a cent.
+ */
+export function milestonePlan(totalCents: number): MilestoneInstallment[] {
+  const parts = MILESTONE_SPLITS.map((s, i) => ({
+    index: i,
+    label: s.label,
+    dueLabel: s.dueLabel,
+    amount: Math.round(totalCents * s.fraction),
+  }));
+  const allocated = parts.reduce((sum, p) => sum + p.amount, 0);
+  if (parts.length > 0) parts[0].amount += totalCents - allocated;
+  return parts;
+}
+
 /** À-la-carte services a creator can buy without upgrading their package. */
 export const SERVICES: readonly { name: string; fee: string }[] = [
   { name: 'Additional design setup', fee: '$25–$75' },

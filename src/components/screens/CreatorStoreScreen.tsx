@@ -48,8 +48,27 @@ const Wrap = styled.div`
   }
 `;
 
+const BadgeRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+`;
+
+const BadgeChip = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: ${({ theme }) => theme.radii.pill};
+  background: #fff7e0;
+  color: #8a5a00;
+  font-size: 13px;
+  font-weight: 600;
+`;
+
 export function CreatorStoreScreen({ storefront }: { storefront: Storefront }) {
-  const { profile, designs } = storefront;
+  const { profile, designs, badges } = storefront;
   const links = Object.entries(profile.links).filter(([, v]) => v);
 
   return (
@@ -73,6 +92,15 @@ export function CreatorStoreScreen({ storefront }: { storefront: Storefront }) {
               </a>
             ))}
           </Links>
+        )}
+        {badges.length > 0 && (
+          <BadgeRow>
+            {badges.map((b) => (
+              <BadgeChip key={b.id} title={b.description}>
+                <span aria-hidden>{b.icon}</span> {b.label}
+              </BadgeChip>
+            ))}
+          </BadgeRow>
         )}
       </Hero>
 

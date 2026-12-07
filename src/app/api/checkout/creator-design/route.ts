@@ -57,6 +57,7 @@ export async function POST(req: NextRequest) {
       amount,
       buyerUserId: session?.user?.id ?? null,
       buyerEmail: email,
+      collaborator: design.collaborator,
     });
 
     const origin = req.nextUrl.origin;

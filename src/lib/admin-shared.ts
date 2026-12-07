@@ -14,7 +14,10 @@ export type SubmissionResource =
   | 'partnerships'
   | 'creator-applications'
   | 'creator-designs'
-  | 'creator-orders';
+  | 'creator-orders'
+  | 'payout-requests'
+  | 'manufacturing-applications'
+  | 'investor-inquiries';
 
 /** Allowed status values per resource, mirroring each model's enum. */
 export const STATUS_OPTIONS: Record<SubmissionResource, readonly string[]> = {
@@ -23,10 +26,13 @@ export const STATUS_OPTIONS: Record<SubmissionResource, readonly string[]> = {
   'print-quotes': ['received', 'quoted', 'approved', 'cancelled'],
   'support-requests': ['new', 'replied', 'closed'],
   purchases: ['pending_payment', 'paid', 'cancelled'],
-  partnerships: ['pending_payment', 'paid', 'cancelled'],
+  partnerships: ['pending_payment', 'active', 'paid', 'cancelled'],
   'creator-applications': ['pending', 'approved', 'rejected', 'suspended'],
   'creator-designs': ['pending', 'approved', 'rejected'],
   'creator-orders': ['pending_payment', 'paid', 'cancelled'],
+  'payout-requests': ['requested', 'approved', 'paid', 'rejected'],
+  'manufacturing-applications': ['submitted', 'under_review', 'approved', 'rejected', 'withdrawn'],
+  'investor-inquiries': ['new', 'reviewing', 'contacted', 'closed'],
 };
 
 export type AdminData = {
@@ -40,6 +46,9 @@ export type AdminData = {
   creatorApplications: Array<{ reference: string; status: string; handle: string; displayName: string; email: string; placedAt: string | null }>;
   creatorDesigns: Array<{ reference: string; status: string; title: string; theme: string; creatorHandle: string; placedAt: string | null }>;
   creatorOrders: Array<{ reference: string; status: string; designTitle: string; creatorHandle: string; amount: number; commission: number; placedAt: string | null }>;
+  payouts: Array<{ reference: string; status: string; creatorHandle: string; amount: number; email: string; placedAt: string | null }>;
+  manufacturingApplications: Array<{ reference: string; status: string; companyName: string; country: string; email: string; placedAt: string | null }>;
+  investorInquiries: Array<{ reference: string; status: string; name: string; organization: string; range: string; email: string; placedAt: string | null }>;
 };
 
 export type AdminProduct = {

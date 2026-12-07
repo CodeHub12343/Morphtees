@@ -44,15 +44,20 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const planRaw = (body as { plan?: unknown })?.plan;
+  const requestedPlan = planRaw === 'milestones' ? 'milestones' : 'upfront';
+
   try {
     const session = await getServerSession(authOptions);
     const email = session?.user?.email ?? undefined;
-    const { reference, amount, foundingApplied } = await createPartnershipOrder(pkg, {
-      userId: session?.user?.id ?? null,
-      email,
-    });
+    const { reference, chargeNow, foundingApplied, plan, installments } =
+      await createPartnershipOrder(pkg, { userId: session?.user?.id ?? null, email }, requestedPlan);
 
     const label = foundingApplied ? `${pkg.name} (Founding Creator price)` : pkg.name;
+    const description =
+      plan === 'milestones'
+        ? `Milestone 1 of ${installments.length} (${installments[0].label}) · ${pkg.designs} designs · ${pkg.samples} sample shirts`
+        : `${pkg.designs} designs · ${pkg.samples} sample shirts · one-time setup`;
     const origin = req.nextUrl.origin;
     const checkout = await getStripe().checkout.sessions.create({
       mode: 'payment',
@@ -61,16 +66,16 @@ export async function POST(req: NextRequest) {
           quantity: 1,
           price_data: {
             currency: CURRENCY,
-            unit_amount: amount,
+            unit_amount: chargeNow,
             product_data: {
               name: `MorphTees Partnership — ${label}`,
-              description: `${pkg.designs} designs · ${pkg.samples} sample shirts · one-time setup`,
+              description,
             },
           },
         },
       ],
       customer_email: email,
-      metadata: { kind: 'partnership', reference, packageId: pkg.id },
+      metadata: { kind: 'partnership', reference, packageId: pkg.id, plan },
       success_url: `${origin}/checkout/success?type=partnership&ref=${reference}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout/cancelled?type=partnership`,
     });

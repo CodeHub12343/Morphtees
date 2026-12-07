@@ -5,9 +5,8 @@ import { useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { dur, drop, ease } from '@/styles/motion';
 import { Logo } from '@/components/brand/Logo';
-import { navGroups, routes, tagline } from '@/data/site';
+import { KICKSTARTER_CTA, KICKSTARTER_URL, navGroups, routes, tagline } from '@/data/site';
 import { mq, theme } from '@/styles/theme';
-import { useCartCount } from '@/lib/client/cart-store';
 
 /** Anything wider than a phone: the menu goes to columns. */
 const wide = `@media (min-width: ${parseInt(theme.bp.mobile, 10) + 1}px)`;
@@ -224,7 +223,6 @@ export function NavOverlay({
   variant?: 'mobile' | 'desktop';
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const count = useCartCount();
 
   useEffect(() => {
     if (!open) return;
@@ -283,9 +281,9 @@ export function NavOverlay({
           <Link href={routes.shop} onClick={onClose}>
             Shop 20 designs
           </Link>
-          <Link href={routes.cart} onClick={onClose}>
-            Cart · {count}
-          </Link>
+          <a href={KICKSTARTER_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+            {KICKSTARTER_CTA}
+          </a>
         </Actions>
 
         <Tag>{tagline}</Tag>

@@ -60,9 +60,13 @@ export function startPlanCheckout(planId: string) {
   return startCheckout('/api/checkout/plan', { planId });
 }
 
-/** Start Stripe checkout for a Brand Partnership package by its id. */
-export function startPartnershipCheckout(packageId: string) {
-  return startCheckout('/api/checkout/partnership', { packageId });
+/**
+ * Start Stripe checkout for a Brand Partnership package by its id. Pass
+ * `plan: 'milestones'` to pay eligible ($499+) packages in installments — the
+ * server charges only the first installment now and schedules the rest.
+ */
+export function startPartnershipCheckout(packageId: string, plan: 'upfront' | 'milestones' = 'upfront') {
+  return startCheckout('/api/checkout/partnership', { packageId, plan });
 }
 
 /** Start Stripe checkout to buy a creator's design by its reference. */

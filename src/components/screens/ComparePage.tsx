@@ -639,7 +639,6 @@ export function ComparePage() {
                     >
                       {c.name}
                     </Link>
-                    <span style={{ display: 'block', marginTop: 6, fontSize: 15, fontWeight: 600 }}>{c.price}</span>
                     <span style={{ display: 'block', marginTop: 6, fontSize: 12, fontWeight: 600, color: c.flagColor }}>
                       {c.flag}
                     </span>
@@ -672,7 +671,6 @@ export function ComparePage() {
                   <Link className="name" href={routes.style(col.slug)}>
                     {col.name}
                   </Link>
-                  <span className="price">{col.price}</span>
                   <span className="flag" style={{ color: col.flagColor }}>
                     {col.flag}
                   </span>
@@ -691,7 +689,7 @@ export function ComparePage() {
         </MobileView>
 
         <Note style={{ marginTop: 14 }}>
-          Prices are the current proposed retail figures and are not final. Available solar colors are
+          Pricing and reward tiers go live with our Kickstarter campaign. Available solar colors are
           confirmed per production run.
         </Note>
       </Section>

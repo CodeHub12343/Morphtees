@@ -8,9 +8,8 @@ import { ConceptSheet } from '@/components/art/ConceptSheet';
 import { ArtPhoto, TeePhoto, TeeSwap } from '@/components/art/TeePhoto';
 import type { ProductView } from '@/data/products';
 import { Rail, Sheet, StickyBar } from '@/components/ui/primitives';
-import { addOns, routes, sizes } from '@/data/site';
+import { addOns, KICKSTARTER_CTA, KICKSTARTER_URL, routes, sizes } from '@/data/site';
 import { relatedTo, type Product } from '@/data/products';
-import { addToCart, makeLineId } from '@/lib/client/cart-store';
 
 const VIEWS = [
   {
@@ -374,32 +373,6 @@ export function ProductMobile({ product }: { product: Product }) {
   const activeKit = MOBILE_KITS.find((k) => k.name === kit)!;
   const related = relatedTo(product);
 
-  // Capture the selection into the cart; the Link then opens the cart.
-  const addToCartNow = () => {
-    const selected = addOns.filter((a) => extras.includes(a.id));
-    const addon = selected.reduce((s, a) => s + a.amount, 0);
-    const extrasText = selected.length ? selected.map((a) => a.label).join(', ') : 'No add-ons';
-    const unit = Number(activeKit.price.replace(/[^0-9.]/g, '')) || 0;
-    const inStock = product.availability === 'In stock';
-    addToCart({
-      id: makeLineId({ slug: product.slug, style: activeKit.name, size, extras: extrasText }),
-      slug: product.slug,
-      name: product.name,
-      style: activeKit.name,
-      shortStyle: activeKit.name,
-      size,
-      unit,
-      addon,
-      addonLabel: selected.map((a) => a.label).join(' + '),
-      extras: extrasText,
-      bg: product.bg,
-      c1: product.c1,
-      badge: inStock ? 'IN STOCK' : 'PRE-ORDER',
-      badgeBg: inStock ? '#E4FBF0' : '#FFF1D6',
-      badgeColor: inStock ? '#1F7A5A' : '#8A5A00',
-    });
-  };
-
   const chromeBg = sun ? '#241F4A' : '#FFFFFF';
   const chromeFg = sun ? '#FFFFFF' : '#1A1730';
 
@@ -451,12 +424,6 @@ export function ProductMobile({ product }: { product: Product }) {
               </span>
               <h1>{product.name}</h1>
             </div>
-            <div style={{ flex: '0 0 auto', textAlign: 'right' }}>
-              <strong style={{ display: 'block', fontFamily: "'Space Grotesk', sans-serif", fontSize: 26 }}>
-                {activeKit.price}
-              </strong>
-              <span style={{ display: 'block', fontSize: 11, color: '#7A739E', marginTop: 2 }}>Pre-order</span>
-            </div>
           </TitleRow>
           <p style={{ margin: '12px 0 0', fontSize: 15, lineHeight: 1.6, color: '#5C5775' }}>{current.note}</p>
         </section>
@@ -495,7 +462,6 @@ export function ProductMobile({ product }: { product: Product }) {
                   {k.name}
                 </span>
                 <span style={{ fontSize: 12, lineHeight: 1.45, color: '#5C5775' }}>{k.body}</span>
-                <strong style={{ fontSize: 15 }}>{k.price}</strong>
               </KitCard>
             ))}
           </Rail>
@@ -537,7 +503,6 @@ export function ProductMobile({ product }: { product: Product }) {
                   }
                 />
                 <span>{a.label}</span>
-                <strong style={{ fontSize: 14 }}>{a.price}</strong>
               </AddonRow>
             ))}
           </div>
@@ -577,7 +542,6 @@ export function ProductMobile({ product }: { product: Product }) {
                   <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 13 }}>
                     {r.name}
                   </span>
-                  <strong style={{ fontSize: 13 }}>{r.price}</strong>
                 </RelMeta>
               </RelCard>
             ))}
@@ -592,10 +556,9 @@ export function ProductMobile({ product }: { product: Product }) {
           <span>
             {activeKit.name} · {size}
           </span>
-          <strong>{activeKit.price}</strong>
         </BarMeta>
-        <BarCta href={routes.cart} onClick={addToCartNow}>
-          Pre-order
+        <BarCta as="a" href={KICKSTARTER_URL} target="_blank" rel="noopener noreferrer">
+          {KICKSTARTER_CTA}
         </BarCta>
       </BuyBar>
     </Wrap>

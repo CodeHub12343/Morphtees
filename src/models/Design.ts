@@ -31,9 +31,19 @@ const DesignSchema = new Schema(
     /** The two marker/solar colours the renderer uses, hex. */
     c1: { type: String, required: true },
     c2: { type: String, required: true },
+    /**
+     * Optional collaborator. When set, the collaborator earns `collaboratorSplit`
+     * percent of each sale's commission; the owning creator earns the rest. The
+     * collaborator's account is resolved (and must be an approved creator) at
+     * purchase time, so an unknown handle simply means no split.
+     */
+    collaboratorHandle: { type: String, default: '' },
+    collaboratorSplit: { type: Number, default: 0 }, // percent, 0–50
     status: {
       type: String,
-      enum: ['pending', 'approved', 'rejected'],
+      // 'draft' = saved in Creator Studio but not yet submitted; it never reaches
+      // the moderation queue, the storefront or the marketplace until submitted.
+      enum: ['draft', 'pending', 'approved', 'rejected'],
       default: 'pending',
       index: true,
     },

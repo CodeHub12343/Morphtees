@@ -10,7 +10,16 @@ import { TeeArt } from '@/components/art/TeeArt';
 import { TeeFlipButton, TeePhoto, TeeSwap, TeeToggle } from '@/components/art/TeePhoto';
 import { ArcsIcon, ConceptSketch, MARKER_SWATCHES, SunIcon } from '@/components/art/Icons';
 import { Rail, Sheet } from '@/components/ui/primitives';
-import { benefits, kits, preorderNote, routes, sizes } from '@/data/site';
+import {
+  benefits,
+  KICKSTARTER_CTA,
+  KICKSTARTER_URL,
+  kits,
+  platformFeatures,
+  preorderNote,
+  routes,
+  sizes,
+} from '@/data/site';
 import { featured, heroDesign as pinnedHero, products, themes } from '@/data/products';
 import { styles } from '@/data/styles';
 import { supportFaqs } from '@/data/faqs';
@@ -1139,15 +1148,6 @@ const TileBody = styled.span`
   color: #5c5775;
 `;
 
-const TilePrice = styled.strong<{ $accent: string }>`
-  position: relative;
-  margin-top: auto;
-  font-family: ${({ theme }) => theme.fonts.heading};
-  font-weight: 700;
-  font-size: 14px;
-  color: ${({ $accent }) => $accent};
-`;
-
 /** The one-word solar behaviour each style has, for its tag. */
 function styleTag(s: { blank: boolean; sun: string }): string {
   if (s.blank) return 'Blank';
@@ -1351,6 +1351,101 @@ const shortStyle: Record<string, string> = {
   'blank-creative': 'Blank tee, permanent markers.',
 };
 
+/*
+ * The creator-economy showcase, built in the same colour-bento language the rest
+ * of the phone page uses: a full-width gradient feature tile for the Creator
+ * Program, with the other destinations tiling two-up below it — each with its
+ * own tint, a ghost number and a behaviour tag. Not a plain list of links.
+ */
+const ProgramMosaic = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+`;
+
+const ProgramFeature = styled(Link)`
+  position: relative;
+  overflow: hidden;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 22px;
+  background: radial-gradient(130% 150% at 0% 0%, #2d1f63 0%, #140f36 60%, #0b0a1f 100%);
+  color: ${({ theme }) => theme.colors.white};
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+`;
+
+const ProgramFeatTag = styled.span`
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.solar};
+  color: ${({ theme }) => theme.colors.ink};
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+`;
+
+const ProgramFeatTitle = styled.strong`
+  font-family: ${({ theme }) => theme.fonts.heading};
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.12;
+  letter-spacing: -0.3px;
+`;
+
+const ProgramFeatBody = styled.p`
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: ${({ theme }) => theme.colors.lavenderDim};
+`;
+
+const ProgramFeatCta = styled.span`
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.solar};
+`;
+
+const ProgramTile = styled(Link)<{ $tint: string; $accent: string }>`
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 168px;
+  padding: 14px 15px 15px;
+  border-radius: 20px;
+  background: ${({ $tint }) => $tint};
+  border: 1px solid rgba(20, 17, 42, 0.05);
+  color: ${({ theme }) => theme.colors.ink};
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+  &:focus-visible {
+    outline: 2px solid ${({ $accent }) => $accent};
+    outline-offset: 2px;
+  }
+`;
+
+const ProgramTileCta = styled.span<{ $accent: string }>`
+  position: relative;
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: ${({ $accent }) => $accent};
+`;
+
 export function HomeMobile() {
   const [sun, setSun] = useState(true);
   /** Which featured card is flipped to its line art; touch has no hover. */
@@ -1373,8 +1468,10 @@ export function HomeMobile() {
             <HeroSub>The background printed around your artwork wakes up in daylight.</HeroSub>
 
             <HeroCtas>
+              <a href={KICKSTARTER_URL} target="_blank" rel="noopener noreferrer">
+                {KICKSTARTER_CTA}
+              </a>
               <Link href={routes.shop}>Shop 20 designs</Link>
-              <Link href={routes.portal}>Create with AI</Link>
             </HeroCtas>
 
             <HeroCard $bg={sun ? '#1B1448' : '#15123A'}>
@@ -1400,8 +1497,8 @@ export function HomeMobile() {
             </HeroCard>
 
             <TrustRow>
-              <li>Kits from $39.99</li>
-              <li>Pre-order now</li>
+              <li>Launching on Kickstarter</li>
+              <li>Back us early</li>
               <li>Kid-safe markers</li>
             </TrustRow>
           </HeroInner>
@@ -1596,7 +1693,6 @@ export function HomeMobile() {
                       </RailLink>
                       <FeatBlurb>{p.blurb}</FeatBlurb>
                       <FeatPrice>
-                        <strong>{p.price}</strong>
                         <span>{p.badge}</span>
                       </FeatPrice>
                     </FeatBody>
@@ -1606,7 +1702,6 @@ export function HomeMobile() {
                         <RailName style={{ fontSize: 13.5 }}>{p.name}</RailName>
                       </RailLink>
                       <RailTheme>{p.theme.toLowerCase()}</RailTheme>
-                      <strong style={{ fontSize: 14, marginTop: 4 }}>{p.price}</strong>
                     </RailMeta>
                   )}
                 </RailCard>
@@ -1698,7 +1793,6 @@ export function HomeMobile() {
                   <TileTag $accent={s.accent}>{styleTag(s)}</TileTag>
                   <TileTitle $feature={feature}>{s.title}</TileTitle>
                   <TileBody>{shortStyle[s.slug]}</TileBody>
-                  <TilePrice $accent={s.accent}>{s.priceFrom}</TilePrice>
                 </StyleTile>
               );
             })}
@@ -1713,13 +1807,12 @@ export function HomeMobile() {
             Kits and sizes
           </h2>
           <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.5, color: '#5C5775' }}>
-            Proposed retail pricing. Final pricing is confirmed before anything is charged.
+            Pricing and reward tiers go live with our Kickstarter campaign.
           </p>
           <KitGrid>
             {kits.map((k) => (
               <KitTile key={k.name} $hl={k.name.startsWith('Premium')}>
                 <span>{k.name}</span>
-                <strong>{k.price}</strong>
               </KitTile>
             ))}
           </KitGrid>
@@ -1750,6 +1843,45 @@ export function HomeMobile() {
           </p>
           <SolarCta href={routes.portal}>Start creating</SolarCta>
         </PortalCard>
+
+        <section>
+          <SectionHead>
+            <h2>The creator economy</h2>
+            <Link href={routes.marketplace}>Marketplace →</Link>
+          </SectionHead>
+          <p style={{ margin: '-6px 0 12px', fontSize: 14, lineHeight: 1.5, color: '#5C5775' }}>
+            Create, sell and partner — everything beyond our own designs.
+          </p>
+          <ProgramMosaic>
+            {(() => {
+              const feature = platformFeatures.find((f) => f.feature) ?? platformFeatures[0];
+              const tiles = platformFeatures.filter((f) => !f.feature);
+              return (
+                <>
+                  <ProgramFeature href={feature.href}>
+                    <ProgramFeatTag>{feature.tag}</ProgramFeatTag>
+                    <ProgramFeatTitle>{feature.title}</ProgramFeatTitle>
+                    <ProgramFeatBody>{feature.body}</ProgramFeatBody>
+                    <ProgramFeatCta>
+                      {feature.cta} <span aria-hidden="true">→</span>
+                    </ProgramFeatCta>
+                  </ProgramFeature>
+                  {tiles.map((t, i) => (
+                    <ProgramTile key={t.key} href={t.href} $tint={t.tint} $accent={t.accent}>
+                      <TileNum $accent={t.accent} aria-hidden="true">{`0${i + 1}`}</TileNum>
+                      <TileTag $accent={t.accent}>{t.tag}</TileTag>
+                      <TileTitle>{t.title}</TileTitle>
+                      <TileBody>{t.body}</TileBody>
+                      <ProgramTileCta $accent={t.accent}>
+                        {t.cta} <span aria-hidden="true">→</span>
+                      </ProgramTileCta>
+                    </ProgramTile>
+                  ))}
+                </>
+              );
+            })()}
+          </ProgramMosaic>
+        </section>
 
         <section>
           <h2 style={{ fontSize: 22, letterSpacing: '-0.4px', marginBottom: 14 }}>

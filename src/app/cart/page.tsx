@@ -1,24 +1,12 @@
 import type { Metadata } from 'next';
-import { CartDesktop } from '@/components/screens/CartDesktop';
-import { CartMobile } from '@/components/screens/CartMobile';
-import { DesktopView, MobileView } from '@/components/layout/Responsive';
-import { Page } from '@/components/ui/primitives';
+import { CartPrelaunch } from '@/components/screens/CartPrelaunch';
 
 export const metadata: Metadata = {
-  title: 'Cart & pre-order checkout — MorphTees',
+  title: 'Launching on Kickstarter — MorphTees',
   description:
-    'Review your solar-active color art kits, add delivery details and place a pre-order. Pricing, shipping and tax are confirmed by email before anything is charged.',
+    'MorphTees solar-active color kits are launching on Kickstarter. Back the campaign to claim early-bird rewards — checkout opens when we launch.',
 };
 
 export default function CartPage() {
-  return (
-    <Page>
-      <DesktopView>
-        <CartDesktop />
-      </DesktopView>
-      <MobileView>
-        <CartMobile />
-      </MobileView>
-    </Page>
-  );
+  return <CartPrelaunch />;
 }

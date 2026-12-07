@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import styled from 'styled-components';
 import { mq } from '@/styles/theme';
@@ -21,9 +20,16 @@ import {
   Section,
   Tag,
 } from '@/components/ui/primitives';
-import { addOns, kits, preorderNote, routes, sizes } from '@/data/site';
+import {
+  addOns,
+  KICKSTARTER_CTA,
+  KICKSTARTER_URL,
+  kits,
+  preorderNote,
+  routes,
+  sizes,
+} from '@/data/site';
 import { productDetail, relatedTo, type Product } from '@/data/products';
-import { addToCart, makeLineId } from '@/lib/client/cart-store';
 
 /* ------------------------------------------------------------- the views */
 
@@ -143,21 +149,6 @@ const Title = styled.h1`
   }
 `;
 
-const PriceRow = styled.p`
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-
-  strong {
-    font-size: 30px;
-    font-family: ${({ theme }) => theme.fonts.heading};
-  }
-  span {
-    font-size: 14px;
-    color: ${({ theme }) => theme.colors.muted};
-  }
-`;
-
 const FieldTitle = styled.h2`
   font-size: 15px;
   margin-bottom: 10px;
@@ -204,28 +195,6 @@ const CheckRow = styled.label`
   }
 `;
 
-const Stepper = styled.div`
-  display: flex;
-  align-items: center;
-  border: 1px solid ${({ theme }) => theme.colors.borderStrong};
-  border-radius: 12px;
-  overflow: hidden;
-
-  button {
-    width: 46px;
-    height: 46px;
-    border: none;
-    background: ${({ theme }) => theme.colors.white};
-    font-size: 19px;
-  }
-  span {
-    width: 46px;
-    text-align: center;
-    font-size: 16px;
-    font-weight: 600;
-  }
-`;
-
 const IncludedBox = styled.div`
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: 18px;
@@ -258,49 +227,17 @@ const RelThumb = styled.div<{ $bg: string }>`
 `;
 
 export function ProductDesktop({ product }: { product: Product }) {
-  const router = useRouter();
   const [view, setView] = useState<string>('sun');
   const [kit, setKit] = useState(kits[0].name);
   const [size, setSize] = useState('Youth M');
-  const [qty, setQty] = useState(1);
   const [extras, setExtras] = useState<string[]>([]);
 
   const current = VIEWS.find((v) => v.id === view)!;
   const sun = view === 'sun';
-  const activeKit = kits.find((k) => k.name === kit)!;
   const related = relatedTo(product);
 
   const toggleExtra = (id: string) =>
     setExtras((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
-
-  // Capture the real selection into the cart, then go to the cart to check out.
-  const addAndGoToCart = () => {
-    const selected = addOns.filter((a) => extras.includes(a.id));
-    const addon = selected.reduce((s, a) => s + a.amount, 0);
-    const extrasText = selected.length ? selected.map((a) => a.label).join(', ') : 'No add-ons';
-    const inStock = product.availability === 'In stock';
-    addToCart(
-      {
-        id: makeLineId({ slug: product.slug, style: activeKit.name, size, extras: extrasText }),
-        slug: product.slug,
-        name: product.name,
-        style: activeKit.name,
-        shortStyle: activeKit.name,
-        size,
-        unit: activeKit.amount,
-        addon,
-        addonLabel: selected.map((a) => a.label).join(' + '),
-        extras: extrasText,
-        bg: product.bg,
-        c1: product.c1,
-        badge: inStock ? 'IN STOCK' : 'PRE-ORDER',
-        badgeBg: inStock ? '#E4FBF0' : '#FFF1D6',
-        badgeColor: inStock ? '#1F7A5A' : '#8A5A00',
-      },
-      qty,
-    );
-    router.push(routes.cart);
-  };
 
   return (
     <>
@@ -350,10 +287,6 @@ export function ProductDesktop({ product }: { product: Product }) {
           </Tag>
           <Title>{product.name}</Title>
           <Body $size="17px">{productDetail(product)}</Body>
-          <PriceRow>
-            <strong>{activeKit.price}</strong>
-            <span>Proposed retail price · pre-order</span>
-          </PriceRow>
 
           <div>
             <FieldTitle>Choose your style</FieldTitle>
@@ -367,7 +300,6 @@ export function ProductDesktop({ product }: { product: Product }) {
                   onClick={() => setKit(k.name)}
                 >
                   <span>{k.name}</span>
-                  <span>{k.price}</span>
                 </KitButton>
               ))}
             </div>
@@ -400,27 +332,24 @@ export function ProductDesktop({ product }: { product: Product }) {
                     checked={extras.includes(a.id)}
                     onChange={() => toggleExtra(a.id)}
                   />
-                  {a.label} ({a.price})
+                  {a.label}
                 </CheckRow>
               ))}
             </div>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-            <Stepper>
-              <button type="button" aria-label="Decrease quantity" onClick={() => setQty((n) => Math.max(1, n - 1))}>
-                −
-              </button>
-              <span aria-live="polite">{qty}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => setQty((n) => n + 1)}>
-                +
-              </button>
-            </Stepper>
-            <PrimaryButton type="button" onClick={addAndGoToCart} style={{ flex: '1 1 220px' }}>
-              Pre-order this kit
+            <PrimaryButton
+              as="a"
+              href={KICKSTARTER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ flex: '1 1 220px', textAlign: 'center' }}
+            >
+              {KICKSTARTER_CTA}
             </PrimaryButton>
           </div>
-          <Note>Pre-order item. {preorderNote}</Note>
+          <Note>Launching on Kickstarter. {preorderNote}</Note>
 
           <IncludedBox>
             <H3 as="h2" $size="17px" style={{ marginBottom: 10 }}>
@@ -482,8 +411,7 @@ export function ProductDesktop({ product }: { product: Product }) {
               <div style={{ padding: '14px 16px 18px', display: 'flex', flexDirection: 'column', gap: 5, flexGrow: 1 }}>
                 <H3 $size="16px">{r.name}</H3>
                 <Body $size="13px">{r.theme.toLowerCase()}</Body>
-                <div style={{ marginTop: 'auto', paddingTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <strong style={{ fontSize: 15 }}>{r.price}</strong>
+                <div style={{ marginTop: 'auto', paddingTop: 10, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <Link href={routes.product(r.slug)} style={{ fontSize: 13, fontWeight: 600 }}>
                     View
                   </Link>

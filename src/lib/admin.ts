@@ -14,6 +14,9 @@ import { PartnershipOrder } from '@/models/PartnershipOrder';
 import { CreatorProfile } from '@/models/CreatorProfile';
 import { Design } from '@/models/Design';
 import { CreatorOrder } from '@/models/CreatorOrder';
+import { Payout } from '@/models/Payout';
+import { ManufacturingApplication } from '@/models/ManufacturingApplication';
+import { InvestorInquiry } from '@/models/InvestorInquiry';
 import { User } from '@/models/User';
 import { STATUS_OPTIONS } from '@/lib/admin-shared';
 import type { SubmissionResource, AdminData, AdminProduct } from '@/lib/admin-shared';
@@ -55,6 +58,9 @@ export async function getAdminData(): Promise<AdminData> {
     creatorApplications,
     creatorDesigns,
     creatorOrders,
+    payouts,
+    manufacturingApplications,
+    investorInquiries,
     poCount,
     drCount,
     pqCount,
@@ -65,6 +71,9 @@ export async function getAdminData(): Promise<AdminData> {
     caCount,
     cdCount,
     coCount,
+    payCount,
+    maCount,
+    inCount,
   ] = await Promise.all([
     PreOrder.find().sort(recent).limit(50).lean().exec(),
     DesignRequest.find().sort(recent).limit(50).lean().exec(),
@@ -73,8 +82,11 @@ export async function getAdminData(): Promise<AdminData> {
     Purchase.find().sort(recent).limit(50).lean().exec(),
     PartnershipOrder.find().sort(recent).limit(50).lean().exec(),
     CreatorProfile.find().sort(recent).limit(50).lean().exec(),
-    Design.find().sort(recent).limit(50).lean().exec(),
+    Design.find({ status: { $ne: 'draft' } }).sort(recent).limit(50).lean().exec(),
     CreatorOrder.find().sort(recent).limit(50).lean().exec(),
+    Payout.find().sort(recent).limit(50).lean().exec(),
+    ManufacturingApplication.find().sort(recent).limit(50).lean().exec(),
+    InvestorInquiry.find().sort(recent).limit(50).lean().exec(),
     PreOrder.countDocuments(),
     DesignRequest.countDocuments(),
     PrintQuote.countDocuments(),
@@ -83,8 +95,11 @@ export async function getAdminData(): Promise<AdminData> {
     Purchase.countDocuments(),
     PartnershipOrder.countDocuments(),
     CreatorProfile.countDocuments(),
-    Design.countDocuments(),
+    Design.countDocuments({ status: { $ne: 'draft' } }),
     CreatorOrder.countDocuments(),
+    Payout.countDocuments(),
+    ManufacturingApplication.countDocuments(),
+    InvestorInquiry.countDocuments(),
   ]);
 
   return {
@@ -98,6 +113,9 @@ export async function getAdminData(): Promise<AdminData> {
       'creator-applications': caCount,
       'creator-designs': cdCount,
       'creator-orders': coCount,
+      'payout-requests': payCount,
+      'manufacturing-applications': maCount,
+      'investor-inquiries': inCount,
       products: prodCount,
     },
     preOrders: preOrders.map((o) => ({
@@ -177,6 +195,31 @@ export async function getAdminData(): Promise<AdminData> {
       commission: o.commission?.amount ?? 0,
       placedAt: iso((o as { createdAt?: Date }).createdAt),
     })),
+    payouts: payouts.map((p) => ({
+      reference: p.reference,
+      status: p.status,
+      creatorHandle: p.creatorHandle,
+      amount: p.amount ?? 0,
+      email: p.email ?? '',
+      placedAt: iso((p as { createdAt?: Date }).createdAt),
+    })),
+    manufacturingApplications: manufacturingApplications.map((a) => ({
+      reference: a.reference,
+      status: a.status,
+      companyName: a.companyName,
+      country: a.country ?? '',
+      email: a.email ?? '',
+      placedAt: iso((a as { createdAt?: Date }).createdAt),
+    })),
+    investorInquiries: investorInquiries.map((i) => ({
+      reference: i.reference,
+      status: i.status,
+      name: i.name,
+      organization: i.organization ?? '',
+      range: i.range ?? '',
+      email: i.email ?? '',
+      placedAt: iso((i as { createdAt?: Date }).createdAt),
+    })),
   };
 }
 
@@ -204,6 +247,9 @@ const MODELS = {
   'creator-applications': CreatorProfile,
   'creator-designs': Design,
   'creator-orders': CreatorOrder,
+  'payout-requests': Payout,
+  'manufacturing-applications': ManufacturingApplication,
+  'investor-inquiries': InvestorInquiry,
 } as const;
 
 export type UpdateStatusResult = { ok: true; status: string } | { ok: false; error: string };
@@ -229,6 +275,12 @@ export async function updateSubmissionStatus(
   if (resource === 'creator-applications' && status === 'approved') {
     const userId = (doc as { userId?: string }).userId;
     if (userId) await User.updateOne({ _id: userId }, { $set: { role: 'creator' } }).exec();
+  }
+
+  // Stamp when a payout request is acted on. No money moves here — this is the
+  // integration point where a Stripe Connect transfer would be triggered on 'paid'.
+  if (resource === 'payout-requests' && status !== 'requested') {
+    await Payout.updateOne({ reference }, { $set: { processedAt: new Date() } }).exec();
   }
 
   return { ok: true, status };

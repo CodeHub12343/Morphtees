@@ -7,7 +7,6 @@ import { mq } from '@/styles/theme';
 import { Logo } from '@/components/brand/Logo';
 import { NavOverlay } from '@/components/layout/NavOverlay';
 import { primaryNav, routes, tabletNav } from '@/data/site';
-import { useCartCount } from '@/lib/client/cart-store';
 
 /**
  * Six full-length links, the button and the cart stop fitting on one line well
@@ -43,6 +42,14 @@ const Bar = styled.header<{ $past: boolean }>`
     gap: 14px;
     padding: ${({ $past }) => ($past ? '10px 28px' : '16px 28px')};
   }
+
+  /* On phones the bar is just logo + menu + cart, on one row, no wrap:
+     the tablet nav links are hidden below, so nothing spills to a second line. */
+  ${mq.mobile} {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: ${({ $past }) => ($past ? '10px 18px' : '14px 18px')};
+  }
 `;
 
 const Brand = styled(Link)`
@@ -69,7 +76,7 @@ const Nav = styled.nav<{ $tabletOnly?: boolean }>`
 
   ${({ $tabletOnly }) =>
     $tabletOnly
-      ? `display:none; ${compact} { display:flex; gap:2px; }`
+      ? `display:none; ${compact} { display:flex; gap:2px; } ${mq.mobile} { display:none; }`
       : `${compact} { display:none; }`}
 `;
 
@@ -136,28 +143,6 @@ const Cta = styled(Link)`
   }
 `;
 
-const CartButton = styled(Link)`
-  position: relative;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  padding: 0 18px;
-  border-radius: ${({ theme }) => theme.radii.pill};
-  border: 1px solid ${({ theme }) => theme.colors.darkBorder};
-  background: rgba(255, 255, 255, 0.05);
-  color: ${({ theme }) => theme.colors.white};
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: none;
-    background: rgba(255, 255, 255, 0.1);
-  }
-`;
-
 const MenuButton = styled.button`
   display: none;
   ${compact} {
@@ -174,6 +159,13 @@ const MenuButton = styled.button`
     font-weight: 600;
     cursor: pointer;
   }
+
+  /* With the nav links gone on phones, push the menu + cart to the right so
+     the bar reads like a normal mobile header: wordmark left, controls right. */
+  ${mq.mobile} {
+    margin-left: auto;
+    padding: 0 14px;
+  }
 `;
 
 
@@ -185,22 +177,6 @@ function MenuIcon() {
         <path d="M1 6h16" />
         <path d="M1 11h11" />
       </g>
-    </svg>
-  );
-}
-
-function CartIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none">
-      <path
-        d="M2 2h2l2.2 9.2h8.1L17 5H6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="7.5" cy="15" r="1.4" fill="currentColor" />
-      <circle cx="13.5" cy="15" r="1.4" fill="currentColor" />
     </svg>
   );
 }
@@ -217,7 +193,6 @@ export function SiteHeader({
 }) {
   const [open, setOpen] = useState(false);
   const [past, setPast] = useState(false);
-  const count = useCartCount();
 
   useEffect(() => {
     const onScroll = () => setPast(window.scrollY > 8);
@@ -260,11 +235,6 @@ export function SiteHeader({
         </MenuButton>
 
         {showCta && <Cta href={routes.shop}>Shop the Collection</Cta>}
-
-        <CartButton href={routes.cart} aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}>
-          <CartIcon />
-          {count}
-        </CartButton>
       </Bar>
 
       <NavOverlay open={open} onClose={() => setOpen(false)} active={active} />

@@ -262,6 +262,9 @@ export function AdminScreen({
           <CountCard><strong>{data.counts['creator-applications']}</strong><span>Creators</span></CountCard>
           <CountCard><strong>{data.counts['creator-designs']}</strong><span>Creator designs</span></CountCard>
           <CountCard><strong>{data.counts['creator-orders']}</strong><span>Creator sales</span></CountCard>
+          <CountCard><strong>{data.counts['payout-requests']}</strong><span>Payouts</span></CountCard>
+          <CountCard><strong>{data.counts['manufacturing-applications']}</strong><span>Mfg. applications</span></CountCard>
+          <CountCard><strong>{data.counts['investor-inquiries']}</strong><span>Investor inquiries</span></CountCard>
           <CountCard><strong>{data.counts.products}</strong><span>Products</span></CountCard>
         </Counts>
 
@@ -350,6 +353,38 @@ export function AdminScreen({
           describe={(o) => (
             <>
               {o.designTitle} · @{o.creatorHandle} · {money(o.amount / 100)} · commission {money(o.commission / 100)}
+            </>
+          )}
+        />
+        <Queue
+          title="Creator payouts"
+          resource="payout-requests"
+          rows={data.payouts}
+          describe={(p) => (
+            <>
+              @{p.creatorHandle} · {money(p.amount / 100)} · {p.email || '—'}
+            </>
+          )}
+        />
+        <Queue
+          title="Manufacturing applications"
+          resource="manufacturing-applications"
+          rows={data.manufacturingApplications}
+          describe={(a) => (
+            <>
+              {a.companyName} · {a.country} · {a.email || '—'}
+            </>
+          )}
+        />
+        <Queue
+          title="Investor inquiries"
+          resource="investor-inquiries"
+          rows={data.investorInquiries}
+          describe={(i) => (
+            <>
+              {i.name}
+              {i.organization ? ` · ${i.organization}` : ''}
+              {i.range ? ` · ${i.range}` : ''} · {i.email || '—'}
             </>
           )}
         />

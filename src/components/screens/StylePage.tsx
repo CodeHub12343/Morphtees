@@ -25,7 +25,7 @@ import {
   SolarButton,
   TextLink,
 } from '@/components/ui/primitives';
-import { routes, preorderNote } from '@/data/site';
+import { KICKSTARTER_CTA, KICKSTARTER_URL, routes, preorderNote } from '@/data/site';
 import { styles, sunCopy, type StyleDef } from '@/data/styles';
 
 const StyleNav = styled.nav`
@@ -104,22 +104,6 @@ const HeroCopy = styled.div`
       font-size: 30px;
       letter-spacing: -0.9px;
     }
-  }
-`;
-
-const PriceLine = styled.p`
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  flex-wrap: wrap;
-
-  strong {
-    font-size: 28px;
-    font-family: ${({ theme }) => theme.fonts.heading};
-  }
-  span {
-    font-size: 14px;
-    color: ${({ theme }) => theme.colors.muted};
   }
 `;
 
@@ -374,10 +358,6 @@ export function StylePage({ style }: { style: StyleDef }) {
           <Body $size="18px" $color="#4A4466" style={{ maxWidth: 560 }}>
             {style.tagline}
           </Body>
-          <PriceLine>
-            <strong>{style.price}</strong>
-            <span>Proposed retail price · pre-order</span>
-          </PriceLine>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, paddingTop: 4 }}>
             <InkButton as={Link} href={routes.shop} style={{ minHeight: 52, padding: '0 28px', fontSize: 16 }}>
               Browse this style
@@ -402,8 +382,8 @@ export function StylePage({ style }: { style: StyleDef }) {
             ))}
           </ul>
           <Body $size="13px" style={{ marginTop: 14 }}>
-            Sizes Youth S to Adult XL. Add-ons where available: additional solar color +$10, premium
-            marker upgrade +$10, custom name or message +$9.99.
+            Sizes Youth S to Adult XL. Add-ons where available: additional solar color, premium
+            marker upgrade, and a custom name or message.
           </Body>
         </BoxPanel>
       </Hero>
@@ -504,8 +484,7 @@ export function StylePage({ style }: { style: StyleDef }) {
                     {d.theme.toUpperCase()}
                   </span>
                   <H3 $size="17px">{d.name}</H3>
-                  <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ fontSize: 15 }}>{d.price}</strong>
+                  <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <TextLink as={Link} href={routes.product(d.slug)} $size="14px">
                       View product
                     </TextLink>
@@ -554,7 +533,7 @@ export function StylePage({ style }: { style: StyleDef }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             {others.map((o) => (
               <OtherLink key={o.slug} href={routes.style(o.slug)}>
-                {o.title} <span>{o.price.split(' – ')[0]}</span>
+                {o.title} <span aria-hidden="true">→</span>
               </OtherLink>
             ))}
           </div>
@@ -569,18 +548,20 @@ export function StylePage({ style }: { style: StyleDef }) {
 
       <PreBand>
         <div style={{ flex: '1 1 440px', minWidth: 0 }}>
-          <H2 style={{ fontSize: 30 }}>Pre-order the {style.title}</H2>
+          <H2 style={{ fontSize: 30 }}>Back the {style.title} on Kickstarter</H2>
           <Body $size="16px" $color="#C9C4E6" style={{ marginTop: 10 }}>
-            Reserve your kit now. {preorderNote}
+            Our launch campaign unlocks early-bird kits and reward tiers. {preorderNote}
           </Body>
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
           <PrimaryButton
-            as={Link}
-            href={routes.shop}
+            as="a"
+            href={KICKSTARTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             style={{ minHeight: 50, background: style.accent, borderRadius: 13 }}
           >
-            Choose a design
+            {KICKSTARTER_CTA}
           </PrimaryButton>
           <OutlineButton as={Link} href={routes.portal} $onDark style={{ minHeight: 50, borderRadius: 13 }}>
             Create your own
